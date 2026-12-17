@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="아이 하루 루틴">
+<meta name="theme-color" content="#f4f9fa">
+<link rel="icon" href="am1.png">
+<link rel="apple-touch-icon" href="am1.png">
+<title>아이 하루 루틴</title>
+<style>
+  :root {
+    --bg: #f4f9fa;
+    --surface: #ffffff;
+    --surface-2: #edf5f7;
+    --ink: #243033;
+    --muted: #728489;
+    --border: #d5e7ea;
+    --accent: #6db39c;
+    --accent-soft: #dff4ec;
+    --accent-ink: #1f6b53;
+    --mint: #7ab5bd;
+    --mint-soft: #e6f3f5;
+    --mint-ink: #345c63;
+    --warn: #f4c26b;
+    --shadow: 0 6px 20px rgba(62, 102, 108, 0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131a1c;
+      --surface: #1b2426;
+      --surface-2: #222d30;
+      --ink: #eef4f5;
+      --muted: #92a6aa;
+      --border: #2d3d40;
+      --accent: #68b89d;
+      --accent-soft: #1b382f;
+      --accent-ink: #a8ebd5;
+      --mint: #8cc4cc;
+      --mint-soft: #1e3336;
+      --mint-ink: #bce2e8;
+      --warn: #e3b25a;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.4;
+  }
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 14px 14px calc(32px + env(safe-area-inset-bottom));
+    display: grid;
+    gap: 12px;
+  }
+
+  /* Top Bar */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .clock-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .clock-main {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 26px;
+    letter-spacing: -0.02em;
+  }
+  .clock-sec {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pill-btn {
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .pill-btn.active {
+    background: var(--mint);
+    color: #fff;
+    border-color: var(--mint);
+  }
+
+  /* Countdown Banner */
+  .banner {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 22px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .banner-title {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 20px;
+    margin: 0 0 10px;
+    color: var(--ink);
+  }
+  .banner-title span { color: var(--mint-ink); }
+  .blocks-row {
+    display: grid;
+    grid-template-columns: repeat(20, 1fr);
+    gap: 3px;
+    margin: 0 auto 6px;
+  }
+  .blk {
+    height: 12px;
+    border-radius: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    transition: background .25s;
+  }
+  .blk.filled {
+    background: var(--warn);
+    border-color: var(--warn);
+  }
+  .blk-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Mission Cards Grid */
+  .missions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (min-width: 700px) {
+    .missions {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+  .m-card {
+    position: relative;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 22px;
+    padding: 12px 10px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform .12s ease, background .2s ease, border-color .2s ease;
+    user-select: none;
+  }
+  .m-card:active { transform: scale(0.97); }
+  .m-card.done {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .m-num {
+    position: absolute;
+    top: 9px;
+    left: 9px;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: #f2d57e;
+    color: #5b4510;
+    font-size: 12px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+  }
+  .m-card.done .m-num {
+    background: var(--accent);
+    color: #fff;
+  }
+  .m-img {
+    width: 100%;
+    max-width: 130px;
+    height: 112px;
+    object-fit: contain;
+    border-radius: 14px;
+    margin-top: 8px;
+  }
+  .m-badge {
+    display: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .m-card.done .m-badge {
+    display: inline-block;
+  }
+  .m-label {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 16px;
+    color: var(--ink);
+  }
+  .hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 30, 32, 0.45);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+    padding: 12px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 460px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border-radius: 24px;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    border: 1.5px solid var(--border);
+  }
+  .modal h3 {
+    margin: 0 0 12px;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+  }
+  .field { margin-bottom: 10px; }
+  .field label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  input {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 11px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .btn {
+    border: 0;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-primary { background: var(--mint); color: #fff; flex: 1; }
+  .btn-ghost { background: var(--surface-2); color: var(--ink); border: 1px solid var(--border); }
+  .log-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .sync-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600; padding: 3px 9px;
+    border-radius: 999px; background: var(--surface-2); color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .sync-pill.live { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent); }
+  .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-bar">
+    <div class="clock-wrap">
+      <span class="sync-pill" id="syncPill" style="display:none"><span class="sync-dot"></span><span id="syncText">동기화</span></span>
+      <span class="clock-main" id="clockMain">오전 08:00</span>
+      <span class="clock-sec" id="clockSec">00</span>
+    </div>
+    <div class="top-actions">
+      <button class="pill-btn active" id="btnAm">아침엔 할일해요</button>
+      <button class="pill-btn" id="btnPm">저녁엔 할일해요</button>
+      <button class="pill-btn" id="btnEdit">편집</button>
+      <button class="pill-btn" id="btnLog">기록장 보기</button>
+    </div>
+  </div>
+
+  <div class="banner">
+    <h1 class="banner-title" id="bannerTitle">등교 출발까지 <span>--분</span> 남았어요</h1>
+    <div class="blocks-row" id="blocksRow"></div>
+    <div class="blk-labels">
+      <span id="lblStart">07:30</span>
+      <span id="lblEnd">08:20</span>
+    </div>
+  </div>
+
+  <div class="missions" id="missionsGrid"></div>
+
+  <div class="hint">카드를 누르면 '미션 성공!'으로 바뀌어요 · 한 번 더 누르면 취소</div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <h3 id="editModalTitle">루틴 편집</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="field">
+        <label>시작 시간 (예: 07:30)</label>
+        <input type="time" id="inStart">
+      </div>
+      <div class="field">
+        <label>목표 시간 (예: 08:20)</label>
+        <input type="time" id="inEnd">
+      </div>
+    </div>
+    <div class="field"><label>1번 할일</label><input type="text" id="inM1"></div>
+    <div class="field"><label>2번 할일</label><input type="text" id="inM2"></div>
+    <div class="field"><label>3번 할일</label><input type="text" id="inM3"></div>
+    <div class="field"><label>4번 할일</label><input type="text" id="inM4"></div>
+    <div class="field"><label>5번 할일</label><input type="text" id="inM5"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="closeEditBtn">닫기</button>
+      <button class="btn btn-primary" id="saveEditBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Log Modal -->
+<div class="modal-backdrop" id="logModal">
+  <div class="modal">
+    <h3>최근 미션 기록장</h3>
+    <div id="logList"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="closeLogBtn">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const CFG_KEY = 'routine_cfg_v1';
+  const DONE_PREFIX = 'routine_done_';
+
+  const DEFAULT_CFG = {
+    am: {
+      start: '07:30',
+      end: '08:10',
+      goalText: '등교 출발',
+      items: [
+        { label: '세수하기', img: 'am1.png' },
+        { label: '옷갈아입기', img: 'am2.png' },
+        { label: '아침공부&밥먹기', img: 'am3.png' },
+        { label: '양치하기', img: 'am4.png' },
+        { label: '겉옷입고 출발', img: 'am5.png' }
+      ]
+    },
+    pm: {
+      start: '19:00',
+      end: '21:00',
+      goalText: '잘 시간',
+      items: [
+        { label: '가방정리&알림장', img: 'pm1.png' },
+        { label: '저녁밥먹기', img: 'am3.png' },
+        { label: '샤워하기', img: 'pm2.png' },
+        { label: '양치하기', img: 'am4.png' },
+        { label: '잠자리에 눕기', img: 'pm3.png' }
+      ]
+    }
+  };
+
+  function getCfg() {
+    const raw = localStorage.getItem(CFG_KEY);
+    if (raw) { try { return JSON.parse(raw); } catch {} }
+    return JSON.parse(JSON.stringify(DEFAULT_CFG));
+  }
+
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  let mode = new Date().getHours() < 13 ? 'am' : 'pm';
+
+  function getDoneSet(dateStr, m) {
+    const raw = localStorage.getItem(`${DONE_PREFIX}${dateStr}_${m}`);
+    if (raw) { try { return new Set(JSON.parse(raw)); } catch {} }
+    return new Set();
+  }
+  function saveDoneSet(dateStr, m, set) {
+    localStorage.setItem(`${DONE_PREFIX}${dateStr}_${m}`, JSON.stringify([...set]));
+  }
+
+  function parseHM(hm) {
+    const [h, m] = hm.split(':').map(Number);
+    return h * 60 + m;
+  }
+
+  function updateClockAndBanner() {
+    const now = new Date();
+    const h = now.getHours();
+    const m = now.getMinutes();
+    const s = now.getSeconds();
+    const ampm = h < 12 ? '오전' : '오후';
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    document.getElementById('clockMain').textContent = `${ampm} ${h12}:${String(m).padStart(2, '0')}`;
+    document.getElementById('clockSec').textContent = String(s).padStart(2, '0');
+
+    const cfg = getCfg()[mode];
+    const startM = parseHM(cfg.start);
+    const endM = parseHM(cfg.end);
+    const curM = h * 60 + m + s / 60;
+    const diff = Math.ceil(endM - curM);
+
+    const titleEl = document.getElementById('bannerTitle');
+    if (diff > 0) {
+      titleEl.innerHTML = `${cfg.goalText}까지 <span>${diff}분</span> 남았어요`;
+    } else {
+      titleEl.innerHTML = `${cfg.goalText} 시간이에요!`;
+    }
+
+    document.getElementById('lblStart').textContent = cfg.start;
+    document.getElementById('lblEnd').textContent = cfg.end;
+
+    const pct = Math.max(0, Math.min(1, (curM - startM) / Math.max(1, endM - startM)));
+    const filledCount = Math.round(pct * 20);
+    const blocks = document.getElementById('blocksRow');
+    if (blocks.children.length !== 20) {
+      blocks.innerHTML = '';
+      for (let i = 0; i < 20; i++) {
+        const d = document.createElement('div');
+        d.className = 'blk';
+        blocks.appendChild(d);
+      }
+    }
+    [...blocks.children].forEach((b, idx) => {
+      b.classList.toggle('filled', idx < filledCount);
+    });
+  }
+
+  function renderMissions() {
+    document.getElementById('btnAm').classList.toggle('active', mode === 'am');
+    document.getElementById('btnPm').classList.toggle('active', mode === 'pm');
+
+    const cfg = getCfg()[mode];
+    const t = todayStr();
+    const done = getDoneSet(t, mode);
+    const grid = document.getElementById('missionsGrid');
+    grid.innerHTML = '';
+
+    cfg.items.forEach((item, idx) => {
+      const isDone = done.has(idx);
+      const card = document.createElement('div');
+      card.className = 'm-card' + (isDone ? ' done' : '');
+      card.innerHTML = `
+        <div class="m-num">${isDone ? '✓' : idx + 1}</div>
+        <img class="m-img" src="${item.img}" alt="${item.label}">
+        <span class="m-badge">✓ 미션 성공!</span>
+        <div class="m-label">${item.label}</div>
+      `;
+      card.addEventListener('click', () => {
+        const cur = getDoneSet(t, mode);
+        if (cur.has(idx)) cur.delete(idx);
+        else cur.add(idx);
+        saveDoneSet(t, mode, cur);
+        renderMissions();
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  document.getElementById('btnAm').addEventListener('click', () => {
+    mode = 'am';
+    updateClockAndBanner();
+    renderMissions();
+  });
+  document.getElementById('btnPm').addEventListener('click', () => {
+    mode = 'pm';
+    updateClockAndBanner();
+    renderMissions();
+  });
+
+  document.getElementById('btnEdit').addEventListener('click', () => {
+    const cfg = getCfg()[mode];
+    document.getElementById('editModalTitle').textContent = mode === 'am' ? '아침 루틴 편집' : '저녁 루틴 편집';
+    document.getElementById('inStart').value = cfg.start;
+    document.getElementById('inEnd').value = cfg.end;
+    for (let i = 0; i < 5; i++) {
+      document.getElementById('inM' + (i + 1)).value = cfg.items[i].label;
+    }
+    document.getElementById('editModal').classList.add('open');
+  });
+  document.getElementById('closeEditBtn').addEventListener('click', () => document.getElementById('editModal').classList.remove('open'));
+  document.getElementById('saveEditBtn').addEventListener('click', () => {
+    const full = getCfg();
+    full[mode].start = document.getElementById('inStart').value || full[mode].start;
+    full[mode].end = document.getElementById('inEnd').value || full[mode].end;
+    for (let i = 0; i < 5; i++) {
+      const v = document.getElementById('inM' + (i + 1)).value.trim();
+      if (v) full[mode].items[i].label = v;
+    }
+    localStorage.setItem(CFG_KEY, JSON.stringify(full));
+    document.getElementById('editModal').classList.remove('open');
+    updateClockAndBanner();
+    renderMissions();
+  });
+
+  document.getElementById('btnLog').addEventListener('click', () => {
+    const list = document.getElementById('logList');
+    list.innerHTML = '';
+    const rows = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const amC = getDoneSet(ds, 'am').size;
+      const pmC = getDoneSet(ds, 'pm').size;
+      rows.push(`<div class="log-item"><span>${ds}</span><span>아침 ${amC}/5 · 저녁 ${pmC}/5</span></div>`);
+    }
+    list.innerHTML = rows.join('');
+    document.getElementById('logModal').classList.add('open');
+  });
+  document.getElementById('closeLogBtn').addEventListener('click', () => document.getElementById('logModal').classList.remove('open'));
+
+  const FIREBASE_DB_URL = '';
+  const dbUrl = (new URLSearchParams(location.search).get('db') || FIREBASE_DB_URL || '').replace(/\/+$/, '');
+
+  async function pushRemote() {
+    if (!dbUrl) return;
+    try {
+      const t = todayStr();
+      const payload = {
+        cfg: getCfg(),
+        done: {
+          [t]: {
+            am: [...getDoneSet(t, 'am')],
+            pm: [...getDoneSet(t, 'pm')]
+          }
+        }
+      };
+      await fetch(`${dbUrl}/routine/cfg.json`, { method: 'PUT', body: JSON.stringify(payload.cfg) });
+      await fetch(`${dbUrl}/routine/done/${t}.json`, { method: 'PUT', body: JSON.stringify(payload.done[t]) });
+    } catch (e) {}
+  }
+
+  function applyRemote(data) {
+    if (!data) return;
+    if (data.cfg) localStorage.setItem(CFG_KEY, JSON.stringify(data.cfg));
+    if (data.done) {
+      Object.entries(data.done).forEach(([ds, obj]) => {
+        if (obj && Array.isArray(obj.am)) localStorage.setItem(`${DONE_PREFIX}${ds}_am`, JSON.stringify(obj.am));
+        if (obj && Array.isArray(obj.pm)) localStorage.setItem(`${DONE_PREFIX}${ds}_pm`, JSON.stringify(obj.pm));
+      });
+    }
+    updateClockAndBanner();
+    renderMissions();
+  }
+
+  if (dbUrl) {
+    const pill = document.getElementById('syncPill');
+    const txt = document.getElementById('syncText');
+    pill.style.display = 'inline-flex';
+    txt.textContent = '연결 중...';
+    const origSetItem = localStorage.setItem.bind(localStorage);
+    let suppressPush = false;
+    localStorage.setItem = (k, v) => {
+      origSetItem(k, v);
+      if (!suppressPush && (k === CFG_KEY || k.startsWith(DONE_PREFIX))) pushRemote();
+    };
+    async function pollOnce() {
+      try {
+        const res = await fetch(`${dbUrl}/routine.json`);
+        if (res.ok) {
+          const data = await res.json();
+          suppressPush = true;
+          applyRemote(data);
+          suppressPush = false;
+          pill.classList.add('live');
+          txt.textContent = '실시간 동기화';
+        }
+      } catch (e) {}
+    }
+    pollOnce();
+    setInterval(pollOnce, 4000);
+  }
+
+  updateClockAndBanner();
+  renderMissions();
+  setInterval(updateClockAndBanner, 1000);
+})();
+</script>
+</body>
+</html>
