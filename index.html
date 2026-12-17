@@ -566,7 +566,7 @@
   });
   document.getElementById('closeLogBtn').addEventListener('click', () => document.getElementById('logModal').classList.remove('open'));
 
-  const FIREBASE_DB_URL = '';
+  const FIREBASE_DB_URL = 'https://pickle-child-default-rtdb.firebaseio.com';
   const dbUrl = (new URLSearchParams(location.search).get('db') || FIREBASE_DB_URL || '').replace(/\/+$/, '');
 
   async function pushRemote() {
