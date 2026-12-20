@@ -175,13 +175,44 @@
     box-shadow: var(--shadow);
     text-align: center;
   }
+  .banner-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
   .banner-title {
     font-family: 'Jua', 'Pretendard', sans-serif;
     font-size: 20px;
-    margin: 0 0 10px;
+    line-height: 1.3;
+    margin: 0;
+    padding-left: 52px; /* 오른쪽 #bannerMascot(46px+간격 6px)과 같은 여백을 왼쪽에 둬 제목을 배너 가운데 유지 */
+    min-width: 0;
     color: var(--ink);
   }
   .banner-title span { color: var(--mint-ink); }
+  .banner-mascot {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 2px rgba(75, 130, 190, 0.18));
+    animation: mascotFloat 2.8s ease-in-out infinite;
+  }
+  @keyframes mascotFloat {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-3px) rotate(2deg); }
+  }
+  @media (max-width: 509px) {
+    /* 좁은 휴대폰: 모몽가 옆 남는 폭을 그대로 쓰고, 넘치면 JS(fitBannerTitle)가 글자만 맞춰 줄임 */
+    .banner-title { padding-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .banner-mascot, .chat-empty-mascot { animation: none; }
+  }
   .blocks-row {
     display: grid;
     grid-template-columns: repeat(20, 1fr);
@@ -378,6 +409,7 @@
     word-break: keep-all;
     min-width: 0;
   }
+  .robux-left #robuxLabel { min-width: 0; }
   .robux-right {
     display: flex;
     align-items: center;
@@ -413,9 +445,41 @@
     gap: 2px;
   }
   .stamp-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
     font-family: 'Jua', 'Pretendard', sans-serif;
     font-size: 15px;
     color: var(--ink);
+  }
+  /* 모몽가 미니 아이콘 배지 (제목·로복스 바 앞에 붙는 동그란 얼굴) */
+  .momonga-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--mint-soft);
+    border: 1.5px solid var(--border);
+    box-shadow: 0 1px 0 var(--lip);
+  }
+  .momonga-badge img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.4);
+    transform-origin: 50% 32%;
+    display: block;
+  }
+  .momonga-badge--28 { width: 28px; height: 28px; }
+  .momonga-badge--20 { width: 20px; height: 20px; }
+  @media (max-width: 374px) {
+    /* 아주 좁은 화면에서는 로복스 문구가 한 줄에 들어가도록 미니 배지를 숨김 */
+    .robux-left .momonga-badge { display: none; }
   }
   .stamp-sub {
     font-size: 11.5px;
@@ -506,6 +570,11 @@
     font-family: 'Jua', 'Pretendard', sans-serif;
     font-size: 18px;
     font-weight: 400;
+  }
+  #logModal h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
   .field { margin-bottom: 10px; }
   .field label {
@@ -618,13 +687,20 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 6px 8px;
   }
   .chat-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
     font-family: 'Jua', 'Pretendard', sans-serif;
     font-size: 16px;
     color: var(--ink);
   }
+  .chat-head .sender-toggle,
+  .chat-head .sender-badge { margin-left: auto; }
   .sender-toggle {
     display: flex;
     gap: 4px;
@@ -656,10 +732,25 @@
     padding: 4px 2px;
   }
   .chat-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin: auto 0; /* 채팅 탭처럼 목록이 길 때 세로 가운데에 오도록 */
     text-align: center;
     font-size: 12.5px;
     color: var(--muted);
     padding: 14px 0;
+  }
+  .chat-empty-mascot {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    display: block;
+    border-radius: 50%;
+    background: var(--mint-soft);
+    box-shadow: 0 2px 0 var(--lip);
+    animation: mascotFloat 3.2s ease-in-out infinite;
   }
   .chat-row {
     display: flex;
@@ -923,7 +1014,10 @@
   </nav>
 
   <div class="banner">
-    <h1 class="banner-title" id="bannerTitle">등교 출발까지 <span>--분</span> 남았어요</h1>
+    <div class="banner-head">
+      <h1 class="banner-title" id="bannerTitle">등교 출발까지 <span>--분</span> 남았어요</h1>
+      <img class="banner-mascot" id="bannerMascot" src="am5.png" alt="모몽가">
+    </div>
     <div class="blocks-row" id="blocksRow"></div>
     <div class="blk-labels">
       <span id="lblStart">07:30</span>
@@ -934,14 +1028,20 @@
   <div class="stamp-bar" id="stampBar">
     <div class="stamp-top">
       <div class="stamp-info">
-        <div class="stamp-title" id="stampTitle">오늘의 칭찬 스탬프</div>
+        <div class="stamp-title" id="stampTitle">
+          <span class="momonga-badge"><img src="am1.png" alt=""></span>
+          <span id="stampTitleText">오늘의 칭찬 스탬프</span>
+        </div>
         <div class="stamp-sub" id="stampSub">0 / 10개 모았어요</div>
       </div>
       <div class="stamp-slots" id="stampSlots"></div>
     </div>
     <div class="robux-wrap">
       <div class="robux-row">
-        <div class="robux-left" id="robuxLabel">🎮 로복스 5천원 상품권까지</div>
+        <div class="robux-left">
+          <span class="momonga-badge momonga-badge--20"><img src="am4.png" alt=""></span>
+          <span id="robuxLabel">🎮 로복스 5천원 상품권까지</span>
+        </div>
         <div class="robux-right">
           <span class="robux-count" id="robuxCount">0 / 200</span>
           <button class="robux-claim" id="robuxClaimBtn">상품권 지급 · 리셋</button>
@@ -958,7 +1058,10 @@
   <!-- Mom & Kid Chat / Memo Board -->
   <section class="chat-card">
     <div class="chat-head">
-      <span class="chat-title">💬 엄마 · 가빈 한마디</span>
+      <span class="chat-title">
+        <span class="momonga-badge"><img src="am3.png" alt=""></span>
+        <span>💬 엄마 · 가빈 한마디</span>
+      </span>
       <div class="sender-toggle">
         <button class="sender-btn active" id="senderMomBtn" type="button">👩 엄마</button>
         <button class="sender-btn" id="senderKidBtn" type="button">👧 가빈</button>
@@ -1007,7 +1110,10 @@
 <!-- Log Modal -->
 <div class="modal-backdrop" id="logModal">
   <div class="modal">
-    <h3>최근 미션 기록장</h3>
+    <h3>
+      <span class="momonga-badge momonga-badge--28"><img src="homework.png" alt=""></span>
+      <span>최근 미션 기록장</span>
+    </h3>
     <div id="logList"></div>
     <div class="modal-actions">
       <button class="btn btn-primary" id="closeLogBtn">닫기</button>
@@ -1156,7 +1262,24 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
+  // 제목이 모몽가 옆 폭을 넘으면 한 줄을 유지하도록 글자 크기만 줄임 (넓으면 20px 그대로)
+  function fitBannerTitle(el) {
+    el.style.fontSize = '';
+    const cs = getComputedStyle(el);
+    const avail = el.clientWidth;
+    const c2d = fitBannerTitle._c2d || (fitBannerTitle._c2d = document.createElement('canvas').getContext('2d'));
+    c2d.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const need = c2d.measureText(el.textContent.replace(/\s+/g, ' ').trim()).width;
+    if (avail > 0 && need > avail + 0.5) {
+      const cur = parseFloat(cs.fontSize) || 20;
+      const fitted = Math.floor((cur * avail / need) * 10) / 10 - 0.2;
+      el.style.fontSize = `${Math.max(13, fitted)}px`;
+    }
+  }
+
   const MODES = ['am', 'lunch', 'pm'];
+  // 상단 배너 모몽가: 시간대(모드)에 맞는 그림으로 바뀜
+  const BANNER_MASCOT = { am: 'am5.png', lunch: 'retainer.png', pm: 'pm3.png' };
   const initHour = new Date().getHours();
   let mode = initHour < 11 ? 'am' : initHour < 16 ? 'lunch' : 'pm';
   let mainTab = 'todo'; // 'todo' | 'chat'
@@ -1189,6 +1312,11 @@
     document.getElementById('clockSec').textContent = String(s).padStart(2, '0');
 
     const cfg = getCfg()[mode];
+    const mascotEl = document.getElementById('bannerMascot');
+    if (mascotEl) {
+      const mascotSrc = BANNER_MASCOT[mode] || BANNER_MASCOT.am;
+      if (mascotEl.getAttribute('src') !== mascotSrc) mascotEl.src = mascotSrc;
+    }
     const startM = parseHM(cfg.start);
     const endM = parseHM(cfg.end);
     const curM = h * 60 + m + s / 60;
@@ -1203,6 +1331,7 @@
     } else {
       titleEl.innerHTML = `${cfg.goalText} 시간이에요!`;
     }
+    fitBannerTitle(titleEl);
 
     document.getElementById('lblStart').textContent = cfg.start;
     document.getElementById('lblEnd').textContent = cfg.end;
@@ -1273,7 +1402,8 @@
 
   function renderStamps(approvedTotal, pendingTotal, totalSlots) {
     const slots = document.getElementById('stampSlots');
-    const title = document.getElementById('stampTitle');
+    // 제목 앞 모몽가 배지를 유지하려고 글자만 담긴 span을 갱신
+    const title = document.getElementById('stampTitleText') || document.getElementById('stampTitle');
     const sub = document.getElementById('stampSub');
     if (!slots) return;
     const slotCount = totalSlots || 10;
@@ -1683,7 +1813,7 @@
     const msgs = getAllChats();
     listEl.innerHTML = '';
     if (!msgs.length) {
-      listEl.innerHTML = '<div class="chat-empty">아직 남긴 한마디가 없어요. 먼저 인사해 볼까요?</div>';
+      listEl.innerHTML = '<div class="chat-empty"><img class="chat-empty-mascot" src="pm2.png" alt="모몽가"><div>아직 남긴 한마디가 없어요. 먼저 인사해 볼까요?</div></div>';
       return;
     }
     // 내가 보낸 메시지 = 오른쪽, 상대가 보낸 메시지 = 왼쪽 (현재 보는 화면 기준)
