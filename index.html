@@ -796,8 +796,8 @@
   body.kid-mode .sender-toggle,
   body.kid-mode #btnEdit,
   body.kid-mode #robuxClaimBtn,
-  body.kid-mode #proofApproveBtn,
-  body.kid-mode #proofCancelBtn { display: none !important; }
+  body.kid-mode #proofApproveBtn { display: none !important; }
+  /* #proofCancelBtn은 아이 모드에서도 '엄마 승인 전' 미션에 한해 JS로 표시한다 */
 
   /* 상단 채팅 탭: 루틴 요소는 숨기고 채팅 카드만 크게 표시 */
   #bottomActions {
@@ -952,7 +952,7 @@
     <h3 id="proofModalTitle">인증 사진</h3>
     <img id="proofPreviewImg" class="proof-preview" alt="인증 사진">
     <div class="modal-actions">
-      <button class="btn btn-ghost" id="proofCancelBtn" style="color:#d94862;">반려/취소</button>
+      <button class="btn btn-ghost" id="proofCancelBtn" style="color:#d94862;display:none;">반려/취소</button>
       <button class="btn btn-ghost" id="proofRetakeBtn">다시 찍기</button>
       <button class="btn btn-primary" id="proofApproveBtn" style="background:var(--accent);">✓ 수락하기</button>
     </div>
@@ -1353,7 +1353,10 @@
           }
           const cancelBtn = document.getElementById('proofCancelBtn');
           if (cancelBtn) {
-            cancelBtn.style.display = isMom ? '' : 'none';
+            // 엄마: 항상 반려/취소 가능 · 아이: 엄마 승인 전(!isApproved) 미션만 실수 취소 가능
+            const canCancel = isMom || !isApproved;
+            cancelBtn.style.display = canCancel ? '' : 'none';
+            cancelBtn.textContent = isMom ? '반려/취소' : '실수로 눌렀어요 (취소)';
           }
           document.getElementById('proofModal').classList.add('open');
         } else if (photoReq) {
@@ -1439,9 +1442,11 @@
     openPhotoChoiceModal(activeProofIdx, item ? item.label : '인증');
   });
   document.getElementById('proofCancelBtn').addEventListener('click', () => {
-    if (!isMom) return;
     if (activeProofIdx === null) return;
     const t = todayStr();
+    const approved = getApprovedSet(t, mode);
+    // 아이 모드에서는 엄마가 아직 승인하지 않은 미션만 취소 가능 (승인 완료 후에는 엄마만)
+    if (!isMom && approved.has(activeProofIdx)) return;
     const cur = getDoneSet(t, mode);
     cur.delete(activeProofIdx);
     saveDoneSet(t, mode, cur);
@@ -1452,9 +1457,13 @@
     delete proofs[String(activeProofIdx)];
     saveProofMap(t, mode, proofs);
     document.getElementById('proofModal').classList.remove('open');
-    renderMissions();
     const item = (getCfg()[mode].items || [])[activeProofIdx];
-    notifyKid(`🔄 [${item ? item.label : '미션'}] 다시 확인해 주세요!`);
+    renderMissions();
+    if (isMom) {
+      notifyKid(`🔄 [${item ? item.label : '미션'}] 다시 확인해 주세요!`);
+    } else {
+      notifyMom(`↩️ 가빈이가 [${item ? item.label : '미션'}]을(를) 실수로 눌러 취소했어요.`);
+    }
   });
 
   function updateTabButtons() {
