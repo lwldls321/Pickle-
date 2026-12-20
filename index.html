@@ -377,13 +377,18 @@
     font-weight: 600;
   }
   .stamp-slots {
-    display: grid;
-    grid-template-columns: repeat(5, 40px);
-    gap: 7px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    gap: 6px;
+    max-width: 100%;
+    min-width: 0;
   }
   .stamp-slot {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 auto;
     border-radius: 50%;
     border: 2px dashed var(--border);
     background: var(--surface-2);
@@ -413,8 +418,8 @@
   }
   @media (max-width: 440px) {
     .stamp-top { flex-direction: column; align-items: stretch; gap: 8px; }
-    .stamp-slots { grid-template-columns: repeat(5, 1fr); justify-items: center; }
-    .stamp-slot { width: 42px; height: 42px; }
+    .stamp-slots { gap: 6px; }
+    .stamp-slot { width: 40px; height: 40px; }
     .robux-row { font-size: 12.5px; gap: 8px; }
     .robux-right { gap: 6px; }
   }
@@ -793,6 +798,24 @@
   body.kid-mode #robuxClaimBtn,
   body.kid-mode #proofApproveBtn,
   body.kid-mode #proofCancelBtn { display: none !important; }
+
+  /* 상단 채팅 탭: 루틴 요소는 숨기고 채팅 카드만 크게 표시 */
+  #bottomActions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+  }
+  body:not(.chat-tab) .chat-card { display: none; }
+  body.chat-tab .banner,
+  body.chat-tab .stamp-bar,
+  body.chat-tab #missionsGrid,
+  body.chat-tab .hint,
+  body.chat-tab #bottomActions,
+  body.chat-tab #btnEdit { display: none !important; }
+  body.chat-tab .chat-card { display: flex; }
+  body.chat-tab .chat-list { max-height: 60vh; min-height: 40vh; }
 </style>
 </head>
 <body>
@@ -823,7 +846,9 @@
     </div>
     <div class="top-actions">
       <button class="pill-btn active" id="btnAm">아침에 할 일</button>
+      <button class="pill-btn" id="btnLunch">점심 교정기</button>
       <button class="pill-btn" id="btnPm">자기 전에 할 일</button>
+      <button class="pill-btn" id="btnChat">💬 한마디</button>
       <button class="pill-btn" id="btnEdit">편집</button>
     </div>
   </div>
@@ -878,7 +903,7 @@
     </div>
   </section>
 
-  <div style="display:flex;justify-content:center;gap:8px;margin-top:4px;flex-wrap:wrap;">
+  <div id="bottomActions">
     <button class="pill-btn" id="btnLog">기록장 보기</button>
     <button class="pill-btn" id="btnLock">🔒 잠금</button>
   </div>
@@ -1020,6 +1045,14 @@
         { label: '따뜻하게 입기', img: 'am5.png' }
       ]
     },
+    lunch: {
+      start: '12:00',
+      end: '13:30',
+      goalText: '점심 교정기 체크',
+      items: [
+        { label: '점심 교정기 체크!', img: 'retainer.png', requirePhoto: true }
+      ]
+    },
     pm: {
       start: '19:00',
       end: '21:00',
@@ -1036,7 +1069,16 @@
 
   function getCfg() {
     const raw = localStorage.getItem(CFG_KEY);
-    if (raw) { try { return JSON.parse(raw); } catch {} }
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          // 기존 저장 설정에 새 '점심 교정기(lunch)' 항목이 없으면 기본값을 병합 (am/pm 설정 보존)
+          if (!parsed.lunch) parsed.lunch = JSON.parse(JSON.stringify(DEFAULT_CFG.lunch));
+          return parsed;
+        }
+      } catch {}
+    }
     return JSON.parse(JSON.stringify(DEFAULT_CFG));
   }
 
@@ -1045,7 +1087,10 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
-  let mode = new Date().getHours() < 13 ? 'am' : 'pm';
+  const MODES = ['am', 'lunch', 'pm'];
+  const initHour = new Date().getHours();
+  let mode = initHour < 11 ? 'am' : initHour < 16 ? 'lunch' : 'pm';
+  let activeTab = mode; // 'am' | 'lunch' | 'pm' | 'chat'
 
   function getDoneSet(dateStr, m) {
     const raw = localStorage.getItem(`${DONE_PREFIX}${dateStr}_${m}`);
@@ -1125,7 +1170,7 @@
 
   function hasApprovedBrushing(dateStr) {
     const cfg = getCfg();
-    for (const m of ['am', 'pm']) {
+    for (const m of MODES) {
       const items = (cfg[m] && cfg[m].items) || [];
       const appSet = getApprovedSet(dateStr, m);
       for (const idx of appSet) {
@@ -1142,7 +1187,7 @@
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
       if (k && k.startsWith(APPROVED_PREFIX)) {
-        const dateStr = k.slice(APPROVED_PREFIX.length).replace(/_(am|pm)$/, '');
+        const dateStr = k.slice(APPROVED_PREFIX.length).replace(/_(am|lunch|pm)$/, '');
         try {
           const arr = JSON.parse(localStorage.getItem(k));
           if (Array.isArray(arr)) byDate[dateStr] = (byDate[dateStr] || 0) + arr.length;
@@ -1156,13 +1201,14 @@
     return total;
   }
 
-  function renderStamps(approvedTotal, pendingTotal) {
+  function renderStamps(approvedTotal, pendingTotal, totalSlots) {
     const slots = document.getElementById('stampSlots');
     const title = document.getElementById('stampTitle');
     const sub = document.getElementById('stampSub');
     if (!slots) return;
+    const slotCount = totalSlots || 10;
     slots.innerHTML = '';
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < slotCount; i++) {
       const slot = document.createElement('div');
       const isApproved = i < approvedTotal;
       const isPending = !isApproved && i < approvedTotal + pendingTotal;
@@ -1173,17 +1219,17 @@
       slots.appendChild(slot);
     }
     const todayUnlocked = hasApprovedBrushing(todayStr());
-    if (approvedTotal >= 10 && todayUnlocked) {
-      title.textContent = '🎉 오늘 스탬프 10개 올클리어!';
+    if (approvedTotal >= slotCount && todayUnlocked) {
+      title.textContent = `🎉 오늘 스탬프 ${slotCount}개 올클리어!`;
       sub.textContent = '엄마 승인 · 누적 적립 완료';
     } else if (approvedTotal > 0 && !todayUnlocked) {
       title.textContent = '오늘의 칭찬 스탬프';
-      sub.textContent = `승인 ${approvedTotal}/10 · 🪥 양치 미션 승인 시 누적 적립!`;
+      sub.textContent = `승인 ${approvedTotal}/${slotCount} · 🪥 양치 미션 승인 시 누적 적립!`;
     } else {
       title.textContent = '오늘의 칭찬 스탬프';
       sub.textContent = pendingTotal > 0
-        ? `승인 ${approvedTotal}/10 · 확인 대기 ${pendingTotal}개`
-        : `승인 ${approvedTotal} / 10개`;
+        ? `승인 ${approvedTotal}/${slotCount} · 확인 대기 ${pendingTotal}개`
+        : `승인 ${approvedTotal} / ${slotCount}개`;
     }
 
     const offset = parseInt(localStorage.getItem(REWARD_OFFSET_KEY) || '0', 10) || 0;
@@ -1255,19 +1301,23 @@
   }
 
   function renderMissions() {
-    document.getElementById('btnAm').classList.toggle('active', mode === 'am');
-    document.getElementById('btnPm').classList.toggle('active', mode === 'pm');
+    updateTabButtons();
 
-    const cfg = getCfg()[mode];
+    const allCfg = getCfg();
+    const cfg = allCfg[mode] || allCfg.am;
     const t = todayStr();
     const done = getDoneSet(t, mode);
     const approved = getApprovedSet(t, mode);
     const proofs = getProofMap(t, mode);
-    const amApp = getApprovedSet(t, 'am').size;
-    const pmApp = getApprovedSet(t, 'pm').size;
-    const amPend = [...getDoneSet(t, 'am')].filter(i => !getApprovedSet(t, 'am').has(i)).length;
-    const pmPend = [...getDoneSet(t, 'pm')].filter(i => !getApprovedSet(t, 'pm').has(i)).length;
-    renderStamps(amApp + pmApp, amPend + pmPend);
+    const totalSlots = MODES.reduce((n, mk) => n + (((allCfg[mk] && allCfg[mk].items) || []).length), 0);
+    let appTotal = 0, pendTotal = 0;
+    MODES.forEach(mk => {
+      const appSet = getApprovedSet(t, mk);
+      const doneSet = getDoneSet(t, mk);
+      appTotal += appSet.size;
+      pendTotal += [...doneSet].filter(i => !appSet.has(i)).length;
+    });
+    renderStamps(appTotal, pendTotal, totalSlots);
     const grid = document.getElementById('missionsGrid');
     grid.innerHTML = '';
 
@@ -1407,25 +1457,44 @@
     notifyKid(`🔄 [${item ? item.label : '미션'}] 다시 확인해 주세요!`);
   });
 
-  document.getElementById('btnAm').addEventListener('click', () => {
-    mode = 'am';
+  function updateTabButtons() {
+    [['am', 'btnAm'], ['lunch', 'btnLunch'], ['pm', 'btnPm'], ['chat', 'btnChat']].forEach(([tabKey, id]) => {
+      const btn = document.getElementById(id);
+      if (btn) btn.classList.toggle('active', activeTab === tabKey);
+    });
+  }
+
+  function setTab(nextTab) {
+    activeTab = nextTab;
+    if (nextTab !== 'chat') mode = nextTab;
+    document.body.classList.toggle('chat-tab', nextTab === 'chat');
+    updateTabButtons();
     updateClockAndBanner();
     renderMissions();
-  });
-  document.getElementById('btnPm').addEventListener('click', () => {
-    mode = 'pm';
-    updateClockAndBanner();
-    renderMissions();
-  });
+    renderChats();
+    if (nextTab === 'chat') {
+      const listEl = document.getElementById('chatList');
+      if (listEl) listEl.scrollTop = listEl.scrollHeight;
+    }
+  }
+
+  document.getElementById('btnAm').addEventListener('click', () => setTab('am'));
+  document.getElementById('btnLunch').addEventListener('click', () => setTab('lunch'));
+  document.getElementById('btnPm').addEventListener('click', () => setTab('pm'));
+  document.getElementById('btnChat').addEventListener('click', () => setTab('chat'));
 
   document.getElementById('btnEdit').addEventListener('click', () => {
     if (!isMom) return;
     const cfg = getCfg()[mode];
-    document.getElementById('editModalTitle').textContent = mode === 'am' ? '아침에 할 일 편집' : '자기 전에 할 일 편집';
+    document.getElementById('editModalTitle').textContent = mode === 'am' ? '아침에 할 일 편집' : mode === 'lunch' ? '점심 교정기 체크 편집' : '자기 전에 할 일 편집';
     document.getElementById('inStart').value = cfg.start;
     document.getElementById('inEnd').value = cfg.end;
+    const itemCount = (cfg.items || []).length;
     for (let i = 0; i < 5; i++) {
-      document.getElementById('inM' + (i + 1)).value = cfg.items[i].label;
+      const input = document.getElementById('inM' + (i + 1));
+      const field = input.closest('.field');
+      if (field) field.style.display = i < itemCount ? '' : 'none';
+      input.value = i < itemCount ? (cfg.items[i].label || '') : '';
     }
     document.getElementById('editModal').classList.add('open');
   });
@@ -1435,7 +1504,8 @@
     const full = getCfg();
     full[mode].start = document.getElementById('inStart').value || full[mode].start;
     full[mode].end = document.getElementById('inEnd').value || full[mode].end;
-    for (let i = 0; i < 5; i++) {
+    const itemCount = (full[mode].items || []).length;
+    for (let i = 0; i < Math.min(5, itemCount); i++) {
       const v = document.getElementById('inM' + (i + 1)).value.trim();
       if (v) full[mode].items[i].label = v;
     }
@@ -1455,8 +1525,13 @@
       d.setDate(d.getDate() - i);
       const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       const amC = getDoneSet(ds, 'am').size;
+      const lunchC = getDoneSet(ds, 'lunch').size;
       const pmC = getDoneSet(ds, 'pm').size;
-      rows.push(`<div class="log-item"><span>${ds}</span><span>아침 ${amC}/5 · 자기 전 ${pmC}/5</span></div>`);
+      const cAll = getCfg();
+      const amLen = ((cAll.am && cAll.am.items) || []).length || 5;
+      const lunchLen = ((cAll.lunch && cAll.lunch.items) || []).length || 1;
+      const pmLen = ((cAll.pm && cAll.pm.items) || []).length || 5;
+      rows.push(`<div class="log-item"><span>${ds}</span><span>아침 ${amC}/${amLen} · 점심 ${lunchC}/${lunchLen} · 자기 전 ${pmC}/${pmLen}</span></div>`);
     }
     list.innerHTML = rows.join('');
     document.getElementById('logModal').classList.add('open');
@@ -1570,9 +1645,9 @@
   // ============================================================
   // Firebase Realtime Database sync (기존 routine/* 경로와 호환)
   //   routine/cfg                      루틴 설정 (기존과 동일)
-  //   routine/done/{date}/{am|pm}      미션 완료(확인 대기 포함) 인덱스 배열 (기존과 동일)
-  //   routine/approved/{date}/{am|pm}  엄마 승인 인덱스 배열
-  //   routine/proofs/{date}/{am|pm}    인증 사진 (인덱스 → dataURL)
+  //   routine/done/{date}/{am|lunch|pm}      미션 완료(확인 대기 포함) 인덱스 배열
+  //   routine/approved/{date}/{am|lunch|pm}  엄마 승인 인덱스 배열
+  //   routine/proofs/{date}/{am|lunch|pm}    인증 사진 (인덱스 → dataURL)
   //   routine/reward/offset            로복스 상품권 오프셋
   //   routine/chat/{id}                엄마·가빈 한마디
   // ============================================================
@@ -1740,7 +1815,7 @@
   function pathForStorageKey(k) {
     if (k === CFG_KEY) return 'cfg';
     if (k === REWARD_OFFSET_KEY) return 'reward/offset';
-    const m = /^routine_(done|approved|proof)_(\d{4}-\d{2}-\d{2})_(am|pm)$/.exec(k);
+    const m = /^routine_(done|approved|proof)_(\d{4}-\d{2}-\d{2})_(am|lunch|pm)$/.exec(k);
     if (m) {
       const seg = m[1] === 'proof' ? 'proofs' : m[1];
       return `${seg}/${m[2]}/${m[3]}`;
@@ -1818,12 +1893,12 @@
       const remote = (data && typeof data === 'object') ? data : {};
       const dates = new Set(Object.keys(remote));
       collectLocalKeysByPrefix(prefix).forEach(k => {
-        const m = /^(\d{4}-\d{2}-\d{2})_(am|pm)$/.exec(k.slice(prefix.length));
+        const m = /^(\d{4}-\d{2}-\d{2})_(am|lunch|pm)$/.exec(k.slice(prefix.length));
         if (m) dates.add(m[1]);
       });
       dates.forEach(dateStr => {
         const remoteDay = remote[dateStr];
-        ['am', 'pm'].forEach(modeKey => {
+        MODES.forEach(modeKey => {
           const p = `${node}/${dateStr}/${modeKey}`;
           if (isProtectedPath(p, roundStart)) return;
           const key = `${prefix}${dateStr}_${modeKey}`;
