@@ -1469,6 +1469,7 @@
   let syncStarted = false;
   const pendingPaths = new Set();
   const dirtyPaths = new Map();
+  const lastLocalWriteAt = new Map();
   let pushTimer = null;
 
   function pathForStorageKey(k) {
@@ -1489,6 +1490,7 @@
     if (!p) return;
     pendingPaths.add(p);
     dirtyPaths.set(p, k);
+    lastLocalWriteAt.set(p, Date.now());
     if (!pushTimer) pushTimer = setTimeout(flushPushes, 150);
   }
 
@@ -1526,62 +1528,77 @@
     try { return canonJSON(JSON.parse(raw)) === canonJSON(obj); } catch (e) { return false; }
   }
 
-  function applyRemoteNode(node, data) {
+  function collectLocalKeysByPrefix(prefix) {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(prefix)) keys.push(k);
+    }
+    return keys;
+  }
+
+  function isProtectedPath(p, roundStart) {
+    return pendingPaths.has(p) || (lastLocalWriteAt.get(p) || 0) > roundStart;
+  }
+
+  // data가 null이면 Firebase에서 그 노드가 비워졌다는 뜻(빈 배열·빈 객체는 RTDB에 저장되지 않음)
+  function applyRemoteNode(node, data, roundStart) {
     let changed = false;
     if (node === 'cfg') {
-      if (data && typeof data === 'object' && !pendingPaths.has('cfg') && !sameAsLocal(localStorage.getItem(CFG_KEY), data)) {
+      if (data && typeof data === 'object' && !isProtectedPath('cfg', roundStart) && !sameAsLocal(localStorage.getItem(CFG_KEY), data)) {
         origSetItem(CFG_KEY, JSON.stringify(data)); changed = true;
       }
-    } else if (node === 'done' || node === 'approved') {
-      const prefix = node === 'done' ? DONE_PREFIX : APPROVED_PREFIX;
-      Object.entries(data || {}).forEach(([dateStr, obj]) => {
-        if (!obj || typeof obj !== 'object') return;
-        ['am', 'pm'].forEach(modeKey => {
-          if (!Array.isArray(obj[modeKey])) return;
-          const p = `${node}/${dateStr}/${modeKey}`;
-          if (pendingPaths.has(p)) return;
-          const key = `${prefix}${dateStr}_${modeKey}`;
-          if (!sameAsLocal(localStorage.getItem(key), obj[modeKey])) {
-            origSetItem(key, JSON.stringify(obj[modeKey])); changed = true;
-          }
-        });
+    } else if (node === 'done' || node === 'approved' || node === 'proofs') {
+      const prefix = node === 'done' ? DONE_PREFIX : node === 'approved' ? APPROVED_PREFIX : PROOF_PREFIX;
+      const remote = (data && typeof data === 'object') ? data : {};
+      const dates = new Set(Object.keys(remote));
+      collectLocalKeysByPrefix(prefix).forEach(k => {
+        const m = /^(\d{4}-\d{2}-\d{2})_(am|pm)$/.exec(k.slice(prefix.length));
+        if (m) dates.add(m[1]);
       });
-    } else if (node === 'proofs') {
-      Object.entries(data || {}).forEach(([dateStr, obj]) => {
-        if (!obj || typeof obj !== 'object') return;
+      dates.forEach(dateStr => {
+        const remoteDay = remote[dateStr];
         ['am', 'pm'].forEach(modeKey => {
-          const map = obj[modeKey];
-          if (!map || typeof map !== 'object') return;
-          const p = `proofs/${dateStr}/${modeKey}`;
-          if (pendingPaths.has(p)) return;
-          const key = `${PROOF_PREFIX}${dateStr}_${modeKey}`;
-          if (!sameAsLocal(localStorage.getItem(key), map)) {
-            origSetItem(key, JSON.stringify(map)); changed = true;
+          const p = `${node}/${dateStr}/${modeKey}`;
+          if (isProtectedPath(p, roundStart)) return;
+          const key = `${prefix}${dateStr}_${modeKey}`;
+          const val = (remoteDay && typeof remoteDay === 'object') ? remoteDay[modeKey] : undefined;
+          if (node === 'proofs') {
+            if (val && typeof val === 'object' && Object.keys(val).length) {
+              if (!sameAsLocal(localStorage.getItem(key), val)) { origSetItem(key, JSON.stringify(val)); changed = true; }
+            } else if (localStorage.getItem(key) !== null) {
+              origRemoveItem(key); changed = true;
+            }
+          } else {
+            if (Array.isArray(val) && val.length) {
+              if (!sameAsLocal(localStorage.getItem(key), val)) { origSetItem(key, JSON.stringify(val)); changed = true; }
+            } else if (localStorage.getItem(key) !== null) {
+              origRemoveItem(key); changed = true;
+            }
           }
         });
       });
     } else if (node === 'reward') {
-      const off = data && typeof data === 'object' ? data.offset : data;
-      if ((typeof off === 'number' || typeof off === 'string') && !pendingPaths.has('reward/offset')) {
-        const cur = localStorage.getItem(REWARD_OFFSET_KEY);
-        if (cur !== String(off)) { origSetItem(REWARD_OFFSET_KEY, String(off)); changed = true; }
+      const off = (data && typeof data === 'object') ? data.offset : data;
+      if (!isProtectedPath('reward/offset', roundStart)) {
+        if (typeof off === 'number' || typeof off === 'string') {
+          const cur = localStorage.getItem(REWARD_OFFSET_KEY);
+          if (cur !== String(off)) { origSetItem(REWARD_OFFSET_KEY, String(off)); changed = true; }
+        } else if (localStorage.getItem(REWARD_OFFSET_KEY) !== null) {
+          origRemoveItem(REWARD_OFFSET_KEY); changed = true;
+        }
       }
     } else if (node === 'chat') {
       const remote = (data && typeof data === 'object') ? data : {};
-      const localKeys = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith(CHAT_PREFIX)) localKeys.push(k);
-      }
-      localKeys.forEach(k => {
+      collectLocalKeysByPrefix(CHAT_PREFIX).forEach(k => {
         const id = k.slice(CHAT_PREFIX.length);
-        if (pendingPaths.has('chat/' + encodeURIComponent(id))) return;
+        if (isProtectedPath('chat/' + encodeURIComponent(id), roundStart)) return;
         if (!(id in remote)) { origRemoveItem(k); changed = true; }
       });
       Object.entries(remote).forEach(([id, item]) => {
         if (!item) return;
         const p = 'chat/' + encodeURIComponent(id);
-        if (pendingPaths.has(p)) return;
+        if (isProtectedPath(p, roundStart)) return;
         const key = CHAT_PREFIX + id;
         if (!sameAsLocal(localStorage.getItem(key), item)) {
           origSetItem(key, JSON.stringify(item)); changed = true;
@@ -1594,7 +1611,7 @@
   const etags = {};
   const POLL_NODES = ['cfg', 'done', 'approved', 'proofs', 'reward', 'chat'];
 
-  async function pollNode(node) {
+  async function pollNode(node, roundStart) {
     const headers = { 'X-Firebase-ETag': 'true' };
     if (etags[node]) headers['If-None-Match'] = etags[node];
     let res;
@@ -1608,8 +1625,7 @@
     if (!syncStarted) return false;
     let data;
     try { data = await res.json(); } catch (e) { return false; }
-    if (data === null || data === undefined) return true;
-    const changed = applyRemoteNode(node, data);
+    const changed = applyRemoteNode(node, data === undefined ? null : data, roundStart);
     if (changed && appStarted) renderAll();
     return true;
   }
@@ -1630,7 +1646,8 @@
     updateSyncPill('connecting');
     let fails = 0;
     const loop = async () => {
-      const results = await Promise.all(POLL_NODES.map(pollNode));
+      const roundStart = Date.now();
+      const results = await Promise.all(POLL_NODES.map(n => pollNode(n, roundStart)));
       const okCount = results.filter(Boolean).length;
       if (okCount === results.length) { fails = 0; updateSyncPill('live'); }
       else { fails++; updateSyncPill(fails >= 2 ? 'off' : 'connecting'); }
