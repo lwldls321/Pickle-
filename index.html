@@ -9,6 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="가빈 루틴">
 <meta name="theme-color" content="#f4f9ff">
 <meta name="format-detection" content="telephone=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Jua&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <link rel="icon" href="am1.png">
 <link rel="apple-touch-icon" href="am1.png">
 <title>아이 하루 루틴</title>
@@ -57,11 +59,13 @@
     font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
     line-height: 1.4;
     -webkit-text-size-adjust: 100%;
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
   .wrap {
     max-width: 980px;
     margin: 0 auto;
-    padding: 14px 14px calc(32px + env(safe-area-inset-bottom));
+    padding: calc(18px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom));
     display: grid;
     gap: 12px;
   }
@@ -325,6 +329,8 @@
     align-items: center;
     gap: 6px;
     color: var(--ink);
+    word-break: keep-all;
+    min-width: 0;
   }
   .robux-right {
     display: flex;
@@ -339,6 +345,8 @@
     background: var(--accent-soft);
     padding: 3px 9px;
     border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .robux-claim {
     border: 0;
@@ -407,6 +415,8 @@
     .stamp-top { flex-direction: column; align-items: stretch; gap: 8px; }
     .stamp-slots { grid-template-columns: repeat(5, 1fr); justify-items: center; }
     .stamp-slot { width: 42px; height: 42px; }
+    .robux-row { font-size: 12.5px; gap: 8px; }
+    .robux-right { gap: 6px; }
   }
 
   /* Modal */
@@ -688,7 +698,7 @@
     position: fixed; inset: 0; z-index: 100;
     background: radial-gradient(circle at 50% 0%, #dceeff 0%, #f4f9ff 55%, #ffffff 100%);
     display: flex; align-items: center; justify-content: center;
-    padding: 20px calc(16px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+    padding: calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
     overflow-y: auto;
   }
   @media (prefers-color-scheme: dark) {
@@ -763,6 +773,26 @@
     80% { transform: translateX(6px); }
   }
   .lock-card.shake { animation: lockShake .38s ease; }
+
+  /* 역할별 화면 분리: 기본 주소 = 아이(가빈) 모드, ?mom=1 = 엄마 모드 */
+  .sender-badge {
+    display: none;
+    align-items: center;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 12.5px;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  body.kid-mode .sender-badge { display: inline-flex; }
+  body.kid-mode .sender-toggle,
+  body.kid-mode #btnEdit,
+  body.kid-mode #robuxClaimBtn,
+  body.kid-mode #proofApproveBtn,
+  body.kid-mode #proofCancelBtn { display: none !important; }
 </style>
 </head>
 <body>
@@ -839,6 +869,7 @@
         <button class="sender-btn active" id="senderMomBtn" type="button">👩 엄마</button>
         <button class="sender-btn" id="senderKidBtn" type="button">👧 가빈</button>
       </div>
+      <span class="sender-badge" id="senderBadge">👧 가빈으로 보내기</span>
     </div>
     <div class="chat-list" id="chatList"></div>
     <div class="chat-input-row">
@@ -937,6 +968,11 @@
 (() => {
   const CFG_KEY = 'routine_cfg_v1';
   const DONE_PREFIX = 'routine_done_';
+
+  // 역할 판별: URL 파라미터 ?mom=1 일 때만 엄마 모드, 기본 주소는 아이(가빈) 전용 모드
+  // (localStorage에는 저장하지 않아 가빈이 폰에서 실수로 엄마 모드가 열리지 않음)
+  const isMom = new URLSearchParams(location.search).get('mom') === '1';
+  if (!isMom) document.body.classList.add('kid-mode');
 
   // ============================================================
   // ntfy.sh 무료 푸시 알림
@@ -1159,7 +1195,7 @@
       if (robuxFill) robuxFill.style.width = `${Math.min(100, (progress / 200) * 100)}%`;
       if (progress >= 200) {
         robuxLabel.textContent = '🎉 로복스 5천원 상품권 달성!';
-        claimBtn.classList.add('show');
+        claimBtn.classList.toggle('show', isMom);
       } else {
         robuxLabel.textContent = `🎮 로복스 5천원 상품권 (${200 - progress}개 남음)`;
         claimBtn.classList.remove('show');
@@ -1168,6 +1204,7 @@
   }
 
   document.getElementById('robuxClaimBtn').addEventListener('click', () => {
+    if (!isMom) return;
     const total = getTotalDoneCount();
     localStorage.setItem(REWARD_OFFSET_KEY, String(total));
     queuePushForKey(REWARD_OFFSET_KEY);
@@ -1253,10 +1290,18 @@
           const preview = document.getElementById('proofPreviewImg');
           preview.src = proofUrl || item.img;
           const retakeBtn = document.getElementById('proofRetakeBtn');
-          if (retakeBtn) retakeBtn.style.display = photoReq ? 'inline-block' : 'none';
+          if (retakeBtn) {
+            // 아이 모드: 승인 전 사진 미션만 다시 찍기 허용, 승인 후엔 숨김
+            const canRetake = photoReq && (isMom || !isApproved);
+            retakeBtn.style.display = canRetake ? 'inline-block' : 'none';
+          }
           const appBtn = document.getElementById('proofApproveBtn');
           if (appBtn) {
-            appBtn.style.display = isApproved ? 'none' : 'inline-block';
+            appBtn.style.display = (isMom && !isApproved) ? 'inline-block' : 'none';
+          }
+          const cancelBtn = document.getElementById('proofCancelBtn');
+          if (cancelBtn) {
+            cancelBtn.style.display = isMom ? '' : 'none';
           }
           document.getElementById('proofModal').classList.add('open');
         } else if (photoReq) {
@@ -1274,6 +1319,7 @@
   }
 
   document.getElementById('proofApproveBtn').addEventListener('click', () => {
+    if (!isMom) return;
     if (activeProofIdx === null) return;
     const t = todayStr();
     const app = getApprovedSet(t, mode);
@@ -1341,6 +1387,7 @@
     openPhotoChoiceModal(activeProofIdx, item ? item.label : '인증');
   });
   document.getElementById('proofCancelBtn').addEventListener('click', () => {
+    if (!isMom) return;
     if (activeProofIdx === null) return;
     const t = todayStr();
     const cur = getDoneSet(t, mode);
@@ -1370,6 +1417,7 @@
   });
 
   document.getElementById('btnEdit').addEventListener('click', () => {
+    if (!isMom) return;
     const cfg = getCfg()[mode];
     document.getElementById('editModalTitle').textContent = mode === 'am' ? '아침에 할 일 편집' : '자기 전에 할 일 편집';
     document.getElementById('inStart').value = cfg.start;
@@ -1381,6 +1429,7 @@
   });
   document.getElementById('closeEditBtn').addEventListener('click', () => document.getElementById('editModal').classList.remove('open'));
   document.getElementById('saveEditBtn').addEventListener('click', () => {
+    if (!isMom) return;
     const full = getCfg();
     full[mode].start = document.getElementById('inStart').value || full[mode].start;
     full[mode].end = document.getElementById('inEnd').value || full[mode].end;
@@ -1413,7 +1462,13 @@
   document.getElementById('closeLogBtn').addEventListener('click', () => document.getElementById('logModal').classList.remove('open'));
 
   const CHAT_PREFIX = 'routine_chat_';
-  let chatSender = 'mom';
+  // 아이 모드에서는 보낸 사람을 'kid'로 고정, 엄마 모드(?mom=1)는 'mom' 기본
+  let chatSender = isMom ? 'mom' : 'kid';
+  (function initChatSenderUi() {
+    document.getElementById('senderMomBtn').classList.toggle('active', chatSender === 'mom');
+    document.getElementById('senderKidBtn').classList.toggle('active', chatSender === 'kid');
+    document.getElementById('chatInput').placeholder = chatSender === 'kid' ? '엄마에게 남길 한마디...' : '가빈이에게 남길 한마디...';
+  })();
 
   function getAllChats() {
     const list = [];
@@ -1451,7 +1506,11 @@
         <div class="chat-bubble"></div>
       `;
       row.querySelector('.chat-bubble').textContent = m.text;
-      row.querySelector('.chat-del').addEventListener('click', () => {
+      const delBtn = row.querySelector('.chat-del');
+      // 아이 모드에서는 본인(가빈)이 보낸 메시지만 삭제할 수 있어요
+      if (!isMom && m.sender !== 'kid') delBtn.style.display = 'none';
+      delBtn.addEventListener('click', () => {
+        if (!isMom && m.sender !== 'kid') return;
         localStorage.removeItem(CHAT_PREFIX + m.id);
         queuePushForKey(CHAT_PREFIX + m.id);
         renderChats();
@@ -1485,12 +1544,14 @@
   }
 
   document.getElementById('senderMomBtn').addEventListener('click', () => {
+    if (!isMom) return;
     chatSender = 'mom';
     document.getElementById('senderMomBtn').classList.add('active');
     document.getElementById('senderKidBtn').classList.remove('active');
     document.getElementById('chatInput').placeholder = '가빈이에게 남길 한마디...';
   });
   document.getElementById('senderKidBtn').addEventListener('click', () => {
+    if (!isMom) return;
     chatSender = 'kid';
     document.getElementById('senderKidBtn').classList.add('active');
     document.getElementById('senderMomBtn').classList.remove('active');
