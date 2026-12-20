@@ -1129,7 +1129,9 @@
       const items = (cfg[m] && cfg[m].items) || [];
       const appSet = getApprovedSet(dateStr, m);
       for (const idx of appSet) {
-        if (needsPhoto(items[idx])) return true;
+        // 일일 스탬프 누적 조건은 기존대로 '양치' 미션 승인 여부만 본다 (교정기 미션은 제외)
+        const it = items[idx];
+        if (it && /양치/.test(it.label || '')) return true;
       }
     }
     return false;
@@ -1249,7 +1251,7 @@
   }
 
   function needsPhoto(item) {
-    return !!(item && (item.requirePhoto || /양치/.test(item.label || '')));
+    return !!(item && (item.requirePhoto || /양치|교정기/.test(item.label || '')));
   }
 
   function renderMissions() {
