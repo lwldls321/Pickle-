@@ -420,27 +420,34 @@
     font-weight: 600;
   }
   .stamp-slots {
-    display: grid;
-    grid-template-columns: repeat(11, minmax(0, 1fr));
-    gap: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
     width: 100%;
     max-width: 100%;
     min-width: 0;
   }
-  .stamp-slot {
+  .stamp-row {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    align-items: center;
     width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-    max-width: 30px;
-    margin: 0 auto;
+  }
+  .stamp-slot {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
     border-radius: 50%;
+    overflow: hidden;
     border: 2px dashed var(--border);
     background: var(--surface-2);
     display: flex;
     align-items: center;
     justify-content: center;
     font-family: 'Jua', 'Pretendard', sans-serif;
-    font-size: 10.5px;
+    font-size: 11px;
     color: var(--muted);
     transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, border-color 0.2s;
   }
@@ -453,12 +460,15 @@
     border: 2px solid var(--accent);
     background: var(--accent-soft);
     color: var(--accent-ink);
-    transform: scale(1.06) rotate(-6deg);
     box-shadow: 0 3px 10px rgba(109, 179, 156, 0.28);
   }
-  .stamp-slot.stamped svg {
-    width: 14px;
-    height: 14px;
+  .stamp-face {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 24%;
+    transform: scale(1.35);
+    display: block;
   }
   @media (max-width: 440px) {
     .robux-row { font-size: 12.5px; gap: 8px; }
@@ -1265,16 +1275,32 @@
     if (!slots) return;
     const slotCount = totalSlots || 10;
     slots.innerHTML = '';
-    for (let i = 0; i < slotCount; i++) {
-      const slot = document.createElement('div');
-      const isApproved = i < approvedTotal;
-      const isPending = !isApproved && i < approvedTotal + pendingTotal;
-      slot.className = 'stamp-slot' + (isApproved ? ' stamped' : isPending ? ' pending' : '');
-      slot.innerHTML = isApproved
-        ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.85 5.77 6.37.93-4.61 4.49 1.09 6.35L12 17.04l-5.7 3 1.09-6.35-4.61-4.49 6.37-.93L12 2.5z"/></svg>'
-        : isPending ? '⏳' : `${i + 1}`;
-      slots.appendChild(slot);
+    // 2줄 배치: 11개면 윗줄 5개 + 아랫줄 6개, 일반은 5개씩
+    const rowSizes = [];
+    if (slotCount === 11) {
+      rowSizes.push(5, 6);
+    } else {
+      for (let n = slotCount; n > 0; n -= 5) rowSizes.push(Math.min(5, n));
     }
+    let idx = 0;
+    rowSizes.forEach((size) => {
+      const row = document.createElement('div');
+      row.className = 'stamp-row';
+      for (let j = 0; j < size && idx < slotCount; j++, idx++) {
+        const i = idx;
+        const slot = document.createElement('div');
+        const isApproved = i < approvedTotal;
+        const isPending = !isApproved && i < approvedTotal + pendingTotal;
+        slot.className = 'stamp-slot' + (isApproved ? ' stamped' : isPending ? ' pending' : '');
+        if (isApproved) {
+          slot.innerHTML = '<img src="am1.png" alt="모몽가" class="stamp-face">';
+        } else {
+          slot.textContent = isPending ? '⏳' : `${i + 1}`;
+        }
+        row.appendChild(slot);
+      }
+      slots.appendChild(row);
+    });
     const todayUnlocked = hasApprovedBrushing(todayStr());
     if (approvedTotal >= slotCount && todayUnlocked) {
       title.textContent = `🎉 오늘 스탬프 ${slotCount}개 올클리어!`;
