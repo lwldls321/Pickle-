@@ -2,55 +2,61 @@
 <html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="아이 하루 루틴">
-<meta name="theme-color" content="#f4f9fa">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="가빈 루틴">
+<meta name="theme-color" content="#f4f9ff">
+<meta name="format-detection" content="telephone=no">
 <link rel="icon" href="am1.png">
 <link rel="apple-touch-icon" href="am1.png">
 <title>아이 하루 루틴</title>
 <style>
   :root {
-    --bg: #f4f9fa;
+    --bg: #f4f9ff;
     --surface: #ffffff;
-    --surface-2: #edf5f7;
-    --ink: #243033;
-    --muted: #728489;
-    --border: #d5e7ea;
-    --accent: #6db39c;
-    --accent-soft: #dff4ec;
-    --accent-ink: #1f6b53;
-    --mint: #7ab5bd;
-    --mint-soft: #e6f3f5;
-    --mint-ink: #345c63;
-    --warn: #f4c26b;
-    --shadow: 0 6px 20px rgba(62, 102, 108, 0.08);
+    --surface-2: #eaf4ff;
+    --ink: #243447;
+    --muted: #6e859c;
+    --border: #cfe4fa;
+    --lip: #bdd9f5;
+    --accent: #52b788;
+    --accent-soft: #e4f8ef;
+    --accent-ink: #1e6f4c;
+    --mint: #6fb6f5;
+    --mint-soft: #e4f2ff;
+    --mint-ink: #2c6aa0;
+    --warn: #ffd166;
+    --shadow: 0 4px 0 var(--lip), 0 8px 18px rgba(75, 130, 190, 0.08);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #131a1c;
-      --surface: #1b2426;
-      --surface-2: #222d30;
-      --ink: #eef4f5;
-      --muted: #92a6aa;
-      --border: #2d3d40;
-      --accent: #68b89d;
-      --accent-soft: #1b382f;
-      --accent-ink: #a8ebd5;
-      --mint: #8cc4cc;
-      --mint-soft: #1e3336;
-      --mint-ink: #bce2e8;
-      --warn: #e3b25a;
-      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --bg: #121921;
+      --surface: #1b2530;
+      --surface-2: #243140;
+      --ink: #eef5fc;
+      --muted: #93abc2;
+      --border: #2f4154;
+      --lip: #0d131a;
+      --accent: #63c798;
+      --accent-soft: #1d3c2e;
+      --accent-ink: #a6efd0;
+      --mint: #74b9f7;
+      --mint-soft: #1d354d;
+      --mint-ink: #b8dcff;
+      --warn: #f4c45c;
+      --shadow: 0 4px 0 var(--lip), 0 8px 20px rgba(0, 0, 0, 0.35);
     }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; padding: 0;
-    background: var(--bg); color: var(--ink);
+    background: var(--bg);
+    color: var(--ink);
     font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
     line-height: 1.4;
+    -webkit-text-size-adjust: 100%;
   }
   .wrap {
     max-width: 980px;
@@ -91,28 +97,31 @@
     flex-wrap: wrap;
   }
   .pill-btn {
-    border: 1.5px solid var(--border);
+    border: 2px solid var(--border);
     background: var(--surface);
     color: var(--ink);
     border-radius: 999px;
-    padding: 6px 12px;
-    font-size: 12.5px;
-    font-weight: 700;
+    padding: 7px 13px;
+    font-size: 13px;
+    font-family: 'Jua', 'Pretendard', sans-serif;
     cursor: pointer;
-    font-family: inherit;
+    box-shadow: 0 2px 0 var(--lip);
+    transition: transform .1s ease;
   }
+  .pill-btn:active { transform: translateY(2px); box-shadow: none; }
   .pill-btn.active {
     background: var(--mint);
     color: #fff;
     border-color: var(--mint);
+    box-shadow: 0 2px 0 #4d9ae0;
   }
 
   /* Countdown Banner */
   .banner {
     background: var(--surface);
-    border: 1.5px solid var(--border);
-    border-radius: 22px;
-    padding: 14px 16px;
+    border: 2px solid var(--border);
+    border-radius: 26px;
+    padding: 15px 16px;
     box-shadow: var(--shadow);
     text-align: center;
   }
@@ -163,7 +172,7 @@
     position: relative;
     background: var(--surface);
     border: 2px solid var(--border);
-    border-radius: 22px;
+    border-radius: 26px;
     padding: 12px 10px 14px;
     display: flex;
     flex-direction: column;
@@ -172,13 +181,28 @@
     gap: 8px;
     cursor: pointer;
     box-shadow: var(--shadow);
-    transition: transform .12s ease, background .2s ease, border-color .2s ease;
+    transition: transform .14s cubic-bezier(0.34, 1.56, 0.64, 1), background .2s ease, border-color .2s ease;
     user-select: none;
   }
-  .m-card:active { transform: scale(0.97); }
+  .m-card:active { transform: scale(0.95) translateY(2px); }
+  .m-card.pending {
+    background: #fff7df;
+    border-color: var(--warn);
+    box-shadow: 0 4px 0 #ebd18a, 0 8px 18px rgba(244, 194, 107, 0.16);
+  }
+  .m-card.pending .m-num {
+    background: var(--warn);
+    color: #5b4510;
+  }
+  .m-card.pending .m-badge {
+    display: inline-block;
+    background: var(--warn);
+    color: #5b4510;
+  }
   .m-card.done {
     background: var(--accent-soft);
     border-color: var(--accent);
+    box-shadow: 0 4px 0 #9ad8bc, 0 8px 18px rgba(82, 183, 136, 0.14);
   }
   .m-num {
     position: absolute;
@@ -206,6 +230,25 @@
     border-radius: 14px;
     margin-top: 8px;
   }
+  .m-proof {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 2px solid var(--accent);
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+  .proof-preview {
+    width: 100%;
+    max-height: 320px;
+    object-fit: contain;
+    border-radius: 16px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+  }
   .m-badge {
     display: none;
     background: var(--accent);
@@ -228,6 +271,142 @@
     font-size: 12px;
     color: var(--muted);
     margin-top: 2px;
+  }
+
+  /* Stamp Board */
+  .stamp-bar {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: var(--shadow);
+  }
+  .stamp-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .robux-wrap {
+    padding-top: 10px;
+    border-top: 1.5px dashed var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .robux-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+  }
+  .robux-track {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .robux-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #6fb6f5, #63c798);
+    transition: width 0.35s ease;
+  }
+  .robux-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink);
+  }
+  .robux-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .robux-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .robux-claim {
+    border: 0;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: var(--warn);
+    color: #243033;
+    cursor: pointer;
+    font-family: inherit;
+    display: none;
+  }
+  .robux-claim.show { display: inline-block; }
+  .stamp-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .stamp-title {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .stamp-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .stamp-slots {
+    display: grid;
+    grid-template-columns: repeat(5, 40px);
+    gap: 7px;
+  }
+  .stamp-slot {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px dashed var(--border);
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 13px;
+    color: var(--muted);
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, border-color 0.2s;
+  }
+  .stamp-slot.pending {
+    border: 2px dashed var(--warn);
+    background: #fff7df;
+    color: #9c7418;
+  }
+  .stamp-slot.stamped {
+    border: 2px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    transform: scale(1.06) rotate(-6deg);
+    box-shadow: 0 3px 10px rgba(109, 179, 156, 0.28);
+  }
+  .stamp-slot.stamped svg {
+    width: 22px;
+    height: 22px;
+  }
+  @media (max-width: 440px) {
+    .stamp-top { flex-direction: column; align-items: stretch; gap: 8px; }
+    .stamp-slots { grid-template-columns: repeat(5, 1fr); justify-items: center; }
+    .stamp-slot { width: 42px; height: 42px; }
   }
 
   /* Modal */
@@ -304,29 +483,308 @@
     font-size: 13px;
     margin-bottom: 6px;
   }
+  .warn-box {
+    background: #fff3f3;
+    border: 1.5px solid #f5b7b7;
+    color: #9e2a2b;
+    border-radius: 14px;
+    padding: 11px 13px;
+    font-size: 13px;
+    line-height: 1.45;
+    margin-bottom: 14px;
+  }
+  .warn-box strong {
+    display: block;
+    font-size: 13.5px;
+    margin-bottom: 3px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .warn-box {
+      background: #361e20;
+      border-color: #7d3a3f;
+      color: #ffc2c2;
+    }
+  }
+  .choice-btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .choice-btn {
+    border: 2px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    border-radius: 16px;
+    padding: 16px 10px;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-height: 82px;
+    justify-content: center;
+  }
+  .choice-btn:active { transform: scale(0.97); }
+  .choice-btn.cam {
+    background: var(--mint-soft);
+    border-color: var(--mint);
+    color: var(--mint-ink);
+  }
+
+  /* Chat / Memo Board */
+  .chat-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 24px;
+    padding: 14px 15px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .chat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .chat-title {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 16px;
+    color: var(--ink);
+  }
+  .sender-toggle {
+    display: flex;
+    gap: 4px;
+    background: var(--surface-2);
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+  .sender-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 12.5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .sender-btn.active {
+    background: var(--mint);
+    color: #fff;
+  }
+  .chat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 4px 2px;
+  }
+  .chat-empty {
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--muted);
+    padding: 14px 0;
+  }
+  .chat-row {
+    display: flex;
+    flex-direction: column;
+    max-width: 84%;
+  }
+  .chat-row.mom { align-self: flex-start; align-items: flex-start; }
+  .chat-row.kid { align-self: flex-end; align-items: flex-end; }
+  .chat-meta {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .chat-bubble {
+    padding: 8px 12px;
+    border-radius: 16px;
+    font-size: 13.5px;
+    line-height: 1.4;
+    word-break: break-word;
+    position: relative;
+  }
+  .chat-row.mom .chat-bubble {
+    background: var(--mint-soft);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-top-left-radius: 4px;
+  }
+  .chat-row.kid .chat-bubble {
+    background: #fff7df;
+    color: #4b380c;
+    border: 1px solid #f0da95;
+    border-top-right-radius: 4px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .chat-row.kid .chat-bubble {
+      background: #3a3118;
+      color: #fbe6a2;
+      border-color: #6b5622;
+    }
+  }
+  .chat-del {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    cursor: pointer;
+    padding: 0 3px;
+  }
+  .chat-input-row {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+  }
+  .chat-input-row input {
+    flex: 1;
+    min-width: 0;
+  }
+  .chat-send-btn {
+    border: 0;
+    border-radius: 12px;
+    background: var(--mint);
+    color: #fff;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 14px;
+    padding: 10px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .chat-send-btn:active { transform: scale(0.96); }
+
+  /* iOS input zoom guard */
+  input { font-size: 16px; }
+
+  [hidden], #appRoot[hidden], .lock-screen[hidden] { display: none !important; }
+
+  /* Sync status pill */
   .sync-pill {
-    display: inline-flex; align-items: center; gap: 5px;
-    font-size: 11px; font-weight: 600; padding: 3px 9px;
+    display: inline-flex; align-items: center; gap: 5px; align-self: center;
+    font-size: 11px; font-weight: 700; padding: 3px 9px;
     border-radius: 999px; background: var(--surface-2); color: var(--muted);
     border: 1px solid var(--border);
   }
   .sync-pill.live { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent); }
+  .sync-pill.off { background: #fff1f1; color: #b34242; border-color: #f0b8b8; }
+  @media (prefers-color-scheme: dark) {
+    .sync-pill.off { background: #3a2224; color: #ffb3b3; border-color: #7d3a3f; }
+  }
   .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* Lock Screen */
+  .lock-screen {
+    position: fixed; inset: 0; z-index: 100;
+    background: radial-gradient(circle at 50% 0%, #dceeff 0%, #f4f9ff 55%, #ffffff 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px calc(16px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+  }
+  @media (prefers-color-scheme: dark) {
+    .lock-screen { background: radial-gradient(circle at 50% 0%, #1d354d 0%, #121921 60%, #0d131a 100%); }
+  }
+  .lock-card {
+    width: 100%; max-width: 320px; text-align: center;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 30px;
+    padding: 24px 20px 22px;
+    box-shadow: var(--shadow);
+  }
+  .lock-mascot {
+    width: 96px; height: 96px; object-fit: contain;
+    border-radius: 28px; background: var(--mint-soft); border: 2px solid var(--border);
+  }
+  .lock-title {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 24px; color: var(--mint-ink); margin-top: 10px;
+  }
+  .lock-sub { font-size: 13px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+  .lock-dots { display: flex; justify-content: center; gap: 14px; margin: 18px 0 6px; }
+  .lock-dots span {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid var(--mint); background: transparent;
+    transition: transform .15s, background .15s;
+  }
+  .lock-dots span.filled { background: var(--mint); transform: scale(1.12); }
+  .lock-msg { min-height: 20px; font-size: 13px; font-weight: 700; color: #c0392b; margin-bottom: 6px; }
+  @media (prefers-color-scheme: dark) {
+    .lock-msg { color: #ff9b9b; }
+  }
+  .lock-pad {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    max-width: 260px; margin: 0 auto;
+  }
+  .lock-key {
+    height: 64px; border-radius: 22px; border: 2px solid var(--border);
+    background: var(--surface); color: var(--ink);
+    font-family: 'Jua', 'Pretendard', sans-serif; font-size: 24px;
+    cursor: pointer; box-shadow: 0 3px 0 var(--lip); user-select: none;
+    -webkit-user-select: none; touch-action: manipulation;
+    transition: transform .08s ease, box-shadow .08s ease;
+  }
+  .lock-key:active { transform: translateY(3px); box-shadow: none; background: var(--mint-soft); }
+  .lock-del { font-size: 20px; color: var(--muted); }
+  @keyframes lockShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+  .lock-card.shake { animation: lockShake .38s ease; }
 </style>
 </head>
 <body>
+<!-- Password Lock Screen -->
+<div class="lock-screen" id="lockScreen">
+  <div class="lock-card">
+    <img class="lock-mascot" src="am1.png" alt="">
+    <div class="lock-title">가빈 루틴</div>
+    <div class="lock-sub">비밀번호 4자리를 눌러 줘</div>
+    <div class="lock-dots" id="lockDots" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="lock-msg" id="lockMsg" role="status" aria-live="polite"></div>
+    <div class="lock-pad" id="lockPad">
+      <button type="button" class="lock-key" data-key="1">1</button>
+      <button type="button" class="lock-key" data-key="2">2</button>
+      <button type="button" class="lock-key" data-key="3">3</button>
+      <button type="button" class="lock-key" data-key="4">4</button>
+      <button type="button" class="lock-key" data-key="5">5</button>
+      <button type="button" class="lock-key" data-key="6">6</button>
+      <button type="button" class="lock-key" data-key="7">7</button>
+      <button type="button" class="lock-key" data-key="8">8</button>
+      <button type="button" class="lock-key" data-key="9">9</button>
+      <span></span>
+      <button type="button" class="lock-key" data-key="0">0</button>
+      <button type="button" class="lock-key lock-del" data-key="del" aria-label="지우기">⌫</button>
+    </div>
+  </div>
+</div>
+
+<div id="appRoot" hidden>
 <div class="wrap">
   <div class="top-bar">
     <div class="clock-wrap">
-      <span class="sync-pill" id="syncPill" style="display:none"><span class="sync-dot"></span><span id="syncText">동기화</span></span>
+      <span class="sync-pill" id="syncPill" hidden><span class="sync-dot"></span><span id="syncText">연결 중…</span></span>
       <span class="clock-main" id="clockMain">오전 08:00</span>
       <span class="clock-sec" id="clockSec">00</span>
     </div>
     <div class="top-actions">
-      <button class="pill-btn active" id="btnAm">아침엔 할일해요</button>
-      <button class="pill-btn" id="btnPm">저녁엔 할일해요</button>
+      <button class="pill-btn active" id="btnAm">아침에 할 일</button>
+      <button class="pill-btn" id="btnPm">자기 전에 할 일</button>
       <button class="pill-btn" id="btnEdit">편집</button>
-      <button class="pill-btn" id="btnLog">기록장 보기</button>
     </div>
   </div>
 
@@ -339,9 +797,50 @@
     </div>
   </div>
 
+  <div class="stamp-bar" id="stampBar">
+    <div class="stamp-top">
+      <div class="stamp-info">
+        <div class="stamp-title" id="stampTitle">오늘의 칭찬 스탬프</div>
+        <div class="stamp-sub" id="stampSub">0 / 10개 모았어요</div>
+      </div>
+      <div class="stamp-slots" id="stampSlots"></div>
+    </div>
+    <div class="robux-wrap">
+      <div class="robux-row">
+        <div class="robux-left" id="robuxLabel">🎮 로복스 5천원 상품권까지</div>
+        <div class="robux-right">
+          <span class="robux-count" id="robuxCount">0 / 200</span>
+          <button class="robux-claim" id="robuxClaimBtn">상품권 지급 · 리셋</button>
+        </div>
+      </div>
+      <div class="robux-track"><div class="robux-fill" id="robuxFill"></div></div>
+    </div>
+  </div>
+
   <div class="missions" id="missionsGrid"></div>
 
-  <div class="hint">카드를 누르면 '미션 성공!'으로 바뀌어요 · 한 번 더 누르면 취소</div>
+  <div class="hint">카드를 누르고 사진으로 인증하면 '미션 성공!' · 다시 누르면 사진 확인</div>
+
+  <!-- Mom & Kid Chat / Memo Board -->
+  <section class="chat-card">
+    <div class="chat-head">
+      <span class="chat-title">💬 엄마 · 가빈 한마디</span>
+      <div class="sender-toggle">
+        <button class="sender-btn active" id="senderMomBtn" type="button">👩 엄마</button>
+        <button class="sender-btn" id="senderKidBtn" type="button">👧 가빈</button>
+      </div>
+    </div>
+    <div class="chat-list" id="chatList"></div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="가빈이에게 남길 한마디..." maxlength="150">
+      <button class="chat-send-btn" id="chatSendBtn" type="button">보내기</button>
+    </div>
+  </section>
+
+  <div style="display:flex;justify-content:center;gap:8px;margin-top:4px;flex-wrap:wrap;">
+    <button class="pill-btn" id="btnLog">기록장 보기</button>
+    <button class="pill-btn" id="btnLock">🔒 잠금</button>
+  </div>
 </div>
 
 <!-- Edit Modal -->
@@ -381,6 +880,49 @@
   </div>
 </div>
 
+<!-- Photo Proof Modal -->
+<div class="modal-backdrop" id="proofModal">
+  <div class="modal">
+    <h3 id="proofModalTitle">인증 사진</h3>
+    <img id="proofPreviewImg" class="proof-preview" alt="인증 사진">
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="proofCancelBtn" style="color:#d94862;">반려/취소</button>
+      <button class="btn btn-ghost" id="proofRetakeBtn">다시 찍기</button>
+      <button class="btn btn-primary" id="proofApproveBtn" style="background:var(--accent);">✓ 수락하기</button>
+    </div>
+    <div style="margin-top:8px;text-align:center;">
+      <button class="btn btn-ghost" id="proofCloseBtn" style="width:100%;">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Photo Choice Modal -->
+<div class="modal-backdrop" id="photoChoiceModal">
+  <div class="modal">
+    <h3 id="photoChoiceTitle">📸 사진 인증하기</h3>
+    <div class="warn-box">
+      <strong>⚠️ 신체 사진 금지 안내</strong>
+      얼굴이나 몸 등 신체 사진이 나오지 않도록 해 주세요.<br>
+      칫솔, 양치컵, 교정기 통 등 <b>물건만</b> 보이게 찍어 주세요!
+    </div>
+    <div class="choice-btn-row">
+      <button class="choice-btn cam" id="chooseCameraBtn" type="button">
+        <span style="font-size:24px;">📷</span>
+        <span>카메라로 찍기</span>
+      </button>
+      <button class="choice-btn" id="chooseAlbumBtn" type="button">
+        <span style="font-size:24px;">🖼️</span>
+        <span>앨범에서 고르기</span>
+      </button>
+    </div>
+    <button class="btn btn-ghost" id="closePhotoChoiceBtn" style="width:100%;">닫기</button>
+  </div>
+</div>
+
+<input type="file" id="proofCameraInput" accept="image/*" capture="environment" style="display:none">
+<input type="file" id="proofAlbumInput" accept="image/*" style="display:none">
+</div><!-- /appRoot -->
+
 <script>
 (() => {
   const CFG_KEY = 'routine_cfg_v1';
@@ -393,10 +935,10 @@
       goalText: '등교 출발',
       items: [
         { label: '세수하기', img: 'am1.png' },
-        { label: '옷갈아입기', img: 'am2.png' },
-        { label: '아침공부&밥먹기', img: 'am3.png' },
+        { label: '교정기 보관!', img: 'retainer.png' },
+        { label: '옷입기', img: 'am2.png' },
         { label: '양치하기', img: 'am4.png' },
-        { label: '겉옷입고 출발', img: 'am5.png' }
+        { label: '따뜻하게 입기', img: 'am5.png' }
       ]
     },
     pm: {
@@ -404,11 +946,11 @@
       end: '21:00',
       goalText: '잘 시간',
       items: [
-        { label: '가방정리&알림장', img: 'pm1.png' },
-        { label: '저녁밥먹기', img: 'am3.png' },
-        { label: '샤워하기', img: 'pm2.png' },
-        { label: '양치하기', img: 'am4.png' },
-        { label: '잠자리에 눕기', img: 'pm3.png' }
+        { label: '가방,방정리(쓰레기)', img: 'pm1.png' },
+        { label: '숙제하기', img: 'homework.png' },
+        { label: '샤워하기(얼굴폼클렌징!)', img: 'pm2.png' },
+        { label: '양치질+교정기 착용', img: 'am4.png' },
+        { label: '머리말리기', img: 'hairdry.png' }
       ]
     }
   };
@@ -432,7 +974,9 @@
     return new Set();
   }
   function saveDoneSet(dateStr, m, set) {
-    localStorage.setItem(`${DONE_PREFIX}${dateStr}_${m}`, JSON.stringify([...set]));
+    const key = `${DONE_PREFIX}${dateStr}_${m}`;
+    localStorage.setItem(key, JSON.stringify([...set]));
+    queuePushForKey(key);
   }
 
   function parseHM(hm) {
@@ -458,7 +1002,10 @@
 
     const titleEl = document.getElementById('bannerTitle');
     if (diff > 0) {
-      titleEl.innerHTML = `${cfg.goalText}까지 <span>${diff}분</span> 남았어요`;
+      const hrs = Math.floor(diff / 60);
+      const mins = diff % 60;
+      const remainText = hrs > 0 ? (mins > 0 ? `${hrs}시간 ${mins}분` : `${hrs}시간`) : `${mins}분`;
+      titleEl.innerHTML = `${cfg.goalText}까지 <span>${remainText}</span> 남았어요`;
     } else {
       titleEl.innerHTML = `${cfg.goalText} 시간이에요!`;
     }
@@ -482,6 +1029,149 @@
     });
   }
 
+  const APPROVED_PREFIX = 'routine_approved_';
+  const PROOF_PREFIX = 'routine_proof_';
+  const REWARD_OFFSET_KEY = 'routine_reward_offset_v1';
+
+  function getApprovedSet(dateStr, m) {
+    const raw = localStorage.getItem(`${APPROVED_PREFIX}${dateStr}_${m}`);
+    if (raw) { try { return new Set(JSON.parse(raw)); } catch {} }
+    return new Set();
+  }
+  function saveApprovedSet(dateStr, m, set) {
+    const key = `${APPROVED_PREFIX}${dateStr}_${m}`;
+    localStorage.setItem(key, JSON.stringify([...set]));
+    queuePushForKey(key);
+  }
+
+  function hasApprovedBrushing(dateStr) {
+    const cfg = getCfg();
+    for (const m of ['am', 'pm']) {
+      const items = (cfg[m] && cfg[m].items) || [];
+      const appSet = getApprovedSet(dateStr, m);
+      for (const idx of appSet) {
+        if (needsPhoto(items[idx])) return true;
+      }
+    }
+    return false;
+  }
+
+  function getTotalDoneCount() {
+    const byDate = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(APPROVED_PREFIX)) {
+        const dateStr = k.slice(APPROVED_PREFIX.length).replace(/_(am|pm)$/, '');
+        try {
+          const arr = JSON.parse(localStorage.getItem(k));
+          if (Array.isArray(arr)) byDate[dateStr] = (byDate[dateStr] || 0) + arr.length;
+        } catch {}
+      }
+    }
+    let total = 0;
+    for (const [dateStr, cnt] of Object.entries(byDate)) {
+      if (hasApprovedBrushing(dateStr)) total += cnt;
+    }
+    return total;
+  }
+
+  function renderStamps(approvedTotal, pendingTotal) {
+    const slots = document.getElementById('stampSlots');
+    const title = document.getElementById('stampTitle');
+    const sub = document.getElementById('stampSub');
+    if (!slots) return;
+    slots.innerHTML = '';
+    for (let i = 0; i < 10; i++) {
+      const slot = document.createElement('div');
+      const isApproved = i < approvedTotal;
+      const isPending = !isApproved && i < approvedTotal + pendingTotal;
+      slot.className = 'stamp-slot' + (isApproved ? ' stamped' : isPending ? ' pending' : '');
+      slot.innerHTML = isApproved
+        ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.85 5.77 6.37.93-4.61 4.49 1.09 6.35L12 17.04l-5.7 3 1.09-6.35-4.61-4.49 6.37-.93L12 2.5z"/></svg>'
+        : isPending ? '⏳' : `${i + 1}`;
+      slots.appendChild(slot);
+    }
+    const todayUnlocked = hasApprovedBrushing(todayStr());
+    if (approvedTotal >= 10 && todayUnlocked) {
+      title.textContent = '🎉 오늘 스탬프 10개 올클리어!';
+      sub.textContent = '엄마 승인 · 누적 적립 완료';
+    } else if (approvedTotal > 0 && !todayUnlocked) {
+      title.textContent = '오늘의 칭찬 스탬프';
+      sub.textContent = `승인 ${approvedTotal}/10 · 🪥 양치 미션 승인 시 누적 적립!`;
+    } else {
+      title.textContent = '오늘의 칭찬 스탬프';
+      sub.textContent = pendingTotal > 0
+        ? `승인 ${approvedTotal}/10 · 확인 대기 ${pendingTotal}개`
+        : `승인 ${approvedTotal} / 10개`;
+    }
+
+    const offset = parseInt(localStorage.getItem(REWARD_OFFSET_KEY) || '0', 10) || 0;
+    const progress = Math.max(0, getTotalDoneCount() - offset);
+    const robuxLabel = document.getElementById('robuxLabel');
+    const robuxCount = document.getElementById('robuxCount');
+    const claimBtn = document.getElementById('robuxClaimBtn');
+    const robuxFill = document.getElementById('robuxFill');
+    if (robuxCount && robuxLabel && claimBtn) {
+      robuxCount.textContent = `${Math.min(progress, 200)} / 200`;
+      if (robuxFill) robuxFill.style.width = `${Math.min(100, (progress / 200) * 100)}%`;
+      if (progress >= 200) {
+        robuxLabel.textContent = '🎉 로복스 5천원 상품권 달성!';
+        claimBtn.classList.add('show');
+      } else {
+        robuxLabel.textContent = `🎮 로복스 5천원 상품권 (${200 - progress}개 남음)`;
+        claimBtn.classList.remove('show');
+      }
+    }
+  }
+
+  document.getElementById('robuxClaimBtn').addEventListener('click', () => {
+    const total = getTotalDoneCount();
+    localStorage.setItem(REWARD_OFFSET_KEY, String(total));
+    queuePushForKey(REWARD_OFFSET_KEY);
+    renderMissions();
+  });
+
+  let pendingPhotoIdx = null;
+  let activeProofIdx = null;
+
+  function getProofMap(dateStr, m) {
+    const raw = localStorage.getItem(`${PROOF_PREFIX}${dateStr}_${m}`);
+    if (raw) { try { return JSON.parse(raw); } catch {} }
+    return {};
+  }
+  function saveProofMap(dateStr, m, map) {
+    const key = `${PROOF_PREFIX}${dateStr}_${m}`;
+    localStorage.setItem(key, JSON.stringify(map));
+    queuePushForKey(key);
+  }
+
+  function compressImage(file, maxSide = 360) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL('image/jpeg', 0.65));
+        };
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function needsPhoto(item) {
+    return !!(item && (item.requirePhoto || /양치/.test(item.label || '')));
+  }
+
   function renderMissions() {
     document.getElementById('btnAm').classList.toggle('active', mode === 'am');
     document.getElementById('btnPm').classList.toggle('active', mode === 'pm');
@@ -489,29 +1179,133 @@
     const cfg = getCfg()[mode];
     const t = todayStr();
     const done = getDoneSet(t, mode);
+    const approved = getApprovedSet(t, mode);
+    const proofs = getProofMap(t, mode);
+    const amApp = getApprovedSet(t, 'am').size;
+    const pmApp = getApprovedSet(t, 'pm').size;
+    const amPend = [...getDoneSet(t, 'am')].filter(i => !getApprovedSet(t, 'am').has(i)).length;
+    const pmPend = [...getDoneSet(t, 'pm')].filter(i => !getApprovedSet(t, 'pm').has(i)).length;
+    renderStamps(amApp + pmApp, amPend + pmPend);
     const grid = document.getElementById('missionsGrid');
     grid.innerHTML = '';
 
     cfg.items.forEach((item, idx) => {
       const isDone = done.has(idx);
+      const isApproved = approved.has(idx);
+      const proofUrl = proofs[String(idx)];
+      const photoReq = needsPhoto(item);
       const card = document.createElement('div');
-      card.className = 'm-card' + (isDone ? ' done' : '');
+      card.className = 'm-card' + (isApproved ? ' done' : isDone ? ' pending' : '');
       card.innerHTML = `
-        <div class="m-num">${isDone ? '✓' : idx + 1}</div>
+        <div class="m-num">${isApproved ? '✓' : isDone ? '⏳' : idx + 1}</div>
+        ${isDone && proofUrl ? `<img class="m-proof" src="${proofUrl}" alt="인증">` : ''}
         <img class="m-img" src="${item.img}" alt="${item.label}">
-        <span class="m-badge">✓ 미션 성공!</span>
-        <div class="m-label">${item.label}</div>
+        <span class="m-badge">${isApproved ? '✓ 승인 완료!' : '⏳ 엄마 확인 중'}</span>
+        <div class="m-label">${item.label}${photoReq && !isDone ? ' 📸' : ''}</div>
       `;
       card.addEventListener('click', () => {
-        const cur = getDoneSet(t, mode);
-        if (cur.has(idx)) cur.delete(idx);
-        else cur.add(idx);
-        saveDoneSet(t, mode, cur);
-        renderMissions();
+        if (isDone) {
+          activeProofIdx = idx;
+          document.getElementById('proofModalTitle').textContent = photoReq ? `${item.label} 인증 사진` : `${item.label} 확인`;
+          const preview = document.getElementById('proofPreviewImg');
+          preview.src = proofUrl || item.img;
+          const retakeBtn = document.getElementById('proofRetakeBtn');
+          if (retakeBtn) retakeBtn.style.display = photoReq ? 'inline-block' : 'none';
+          const appBtn = document.getElementById('proofApproveBtn');
+          if (appBtn) {
+            appBtn.style.display = isApproved ? 'none' : 'inline-block';
+          }
+          document.getElementById('proofModal').classList.add('open');
+        } else if (photoReq) {
+          openPhotoChoiceModal(idx, item.label);
+        } else {
+          const cur = getDoneSet(t, mode);
+          cur.add(idx);
+          saveDoneSet(t, mode, cur);
+          renderMissions();
+        }
       });
       grid.appendChild(card);
     });
   }
+
+  document.getElementById('proofApproveBtn').addEventListener('click', () => {
+    if (activeProofIdx === null) return;
+    const t = todayStr();
+    const app = getApprovedSet(t, mode);
+    app.add(activeProofIdx);
+    saveApprovedSet(t, mode, app);
+    document.getElementById('proofModal').classList.remove('open');
+    renderMissions();
+  });
+
+  function openPhotoChoiceModal(idx, label) {
+    pendingPhotoIdx = idx;
+    document.getElementById('photoChoiceTitle').textContent = `📸 ${label} 사진 인증`;
+    document.getElementById('photoChoiceModal').classList.add('open');
+  }
+
+  async function handleSelectedProofFile(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file || pendingPhotoIdx === null) return;
+    document.getElementById('photoChoiceModal').classList.remove('open');
+    try {
+      const dataUrl = await compressImage(file);
+      const t = todayStr();
+      const cur = getDoneSet(t, mode);
+      cur.add(pendingPhotoIdx);
+      saveDoneSet(t, mode, cur);
+      const proofs = getProofMap(t, mode);
+      proofs[String(pendingPhotoIdx)] = dataUrl;
+      saveProofMap(t, mode, proofs);
+      pendingPhotoIdx = null;
+      renderMissions();
+    } catch (err) {}
+  }
+
+  document.getElementById('chooseCameraBtn').addEventListener('click', () => {
+    const inp = document.getElementById('proofCameraInput');
+    inp.value = '';
+    inp.click();
+  });
+  document.getElementById('chooseAlbumBtn').addEventListener('click', () => {
+    const inp = document.getElementById('proofAlbumInput');
+    inp.value = '';
+    inp.click();
+  });
+  document.getElementById('closePhotoChoiceBtn').addEventListener('click', () => {
+    pendingPhotoIdx = null;
+    document.getElementById('photoChoiceModal').classList.remove('open');
+  });
+
+  document.getElementById('proofCameraInput').addEventListener('change', handleSelectedProofFile);
+  document.getElementById('proofAlbumInput').addEventListener('change', handleSelectedProofFile);
+
+  document.getElementById('proofCloseBtn').addEventListener('click', () => {
+    document.getElementById('proofModal').classList.remove('open');
+  });
+  document.getElementById('proofRetakeBtn').addEventListener('click', () => {
+    if (activeProofIdx === null) return;
+    const cfg = getCfg()[mode];
+    const item = cfg.items[activeProofIdx];
+    document.getElementById('proofModal').classList.remove('open');
+    openPhotoChoiceModal(activeProofIdx, item ? item.label : '인증');
+  });
+  document.getElementById('proofCancelBtn').addEventListener('click', () => {
+    if (activeProofIdx === null) return;
+    const t = todayStr();
+    const cur = getDoneSet(t, mode);
+    cur.delete(activeProofIdx);
+    saveDoneSet(t, mode, cur);
+    const app = getApprovedSet(t, mode);
+    app.delete(activeProofIdx);
+    saveApprovedSet(t, mode, app);
+    const proofs = getProofMap(t, mode);
+    delete proofs[String(activeProofIdx)];
+    saveProofMap(t, mode, proofs);
+    document.getElementById('proofModal').classList.remove('open');
+    renderMissions();
+  });
 
   document.getElementById('btnAm').addEventListener('click', () => {
     mode = 'am';
@@ -526,7 +1320,7 @@
 
   document.getElementById('btnEdit').addEventListener('click', () => {
     const cfg = getCfg()[mode];
-    document.getElementById('editModalTitle').textContent = mode === 'am' ? '아침 루틴 편집' : '저녁 루틴 편집';
+    document.getElementById('editModalTitle').textContent = mode === 'am' ? '아침에 할 일 편집' : '자기 전에 할 일 편집';
     document.getElementById('inStart').value = cfg.start;
     document.getElementById('inEnd').value = cfg.end;
     for (let i = 0; i < 5; i++) {
@@ -544,6 +1338,7 @@
       if (v) full[mode].items[i].label = v;
     }
     localStorage.setItem(CFG_KEY, JSON.stringify(full));
+    queuePushForKey(CFG_KEY);
     document.getElementById('editModal').classList.remove('open');
     updateClockAndBanner();
     renderMissions();
@@ -559,78 +1354,374 @@
       const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       const amC = getDoneSet(ds, 'am').size;
       const pmC = getDoneSet(ds, 'pm').size;
-      rows.push(`<div class="log-item"><span>${ds}</span><span>아침 ${amC}/5 · 저녁 ${pmC}/5</span></div>`);
+      rows.push(`<div class="log-item"><span>${ds}</span><span>아침 ${amC}/5 · 자기 전 ${pmC}/5</span></div>`);
     }
     list.innerHTML = rows.join('');
     document.getElementById('logModal').classList.add('open');
   });
   document.getElementById('closeLogBtn').addEventListener('click', () => document.getElementById('logModal').classList.remove('open'));
 
+  const CHAT_PREFIX = 'routine_chat_';
+  let chatSender = 'mom';
+
+  function getAllChats() {
+    const list = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(CHAT_PREFIX)) {
+        try {
+          const item = JSON.parse(localStorage.getItem(k));
+          if (item && item.id) list.push(item);
+        } catch {}
+      }
+    }
+    list.sort((a, b) => a.ts - b.ts);
+    return list;
+  }
+
+  function renderChats() {
+    const listEl = document.getElementById('chatList');
+    if (!listEl) return;
+    const msgs = getAllChats();
+    listEl.innerHTML = '';
+    if (!msgs.length) {
+      listEl.innerHTML = '<div class="chat-empty">아직 남긴 한마디가 없어요. 먼저 인사해 볼까요?</div>';
+      return;
+    }
+    msgs.forEach(m => {
+      const row = document.createElement('div');
+      row.className = 'chat-row ' + (m.sender === 'kid' ? 'kid' : 'mom');
+      const who = m.sender === 'kid' ? '👧 가빈' : '👩 엄마';
+      row.innerHTML = `
+        <div class="chat-meta">
+          <span>${who} · ${m.timeStr || ''}</span>
+          <button class="chat-del" title="삭제" type="button">✕</button>
+        </div>
+        <div class="chat-bubble"></div>
+      `;
+      row.querySelector('.chat-bubble').textContent = m.text;
+      row.querySelector('.chat-del').addEventListener('click', () => {
+        localStorage.removeItem(CHAT_PREFIX + m.id);
+        queuePushForKey(CHAT_PREFIX + m.id);
+        renderChats();
+      });
+      listEl.appendChild(row);
+    });
+    listEl.scrollTop = listEl.scrollHeight;
+  }
+
+  function sendChat() {
+    const inp = document.getElementById('chatInput');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    const now = new Date();
+    const id = `${now.getTime()}_${Math.random().toString(36).slice(2, 6)}`;
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const item = {
+      id,
+      ts: now.getTime(),
+      sender: chatSender,
+      text: txt,
+      timeStr: `${now.getMonth() + 1}/${now.getDate()} ${hh}:${mm}`
+    };
+    localStorage.setItem(CHAT_PREFIX + id, JSON.stringify(item));
+    queuePushForKey(CHAT_PREFIX + id);
+    inp.value = '';
+    renderChats();
+  }
+
+  document.getElementById('senderMomBtn').addEventListener('click', () => {
+    chatSender = 'mom';
+    document.getElementById('senderMomBtn').classList.add('active');
+    document.getElementById('senderKidBtn').classList.remove('active');
+    document.getElementById('chatInput').placeholder = '가빈이에게 남길 한마디...';
+  });
+  document.getElementById('senderKidBtn').addEventListener('click', () => {
+    chatSender = 'kid';
+    document.getElementById('senderKidBtn').classList.add('active');
+    document.getElementById('senderMomBtn').classList.remove('active');
+    document.getElementById('chatInput').placeholder = '엄마에게 남길 한마디...';
+  });
+  document.getElementById('chatSendBtn').addEventListener('click', sendChat);
+  document.getElementById('chatInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      sendChat();
+    }
+  });
+
+  // ============================================================
+  // Firebase Realtime Database sync (기존 routine/* 경로와 호환)
+  //   routine/cfg                      루틴 설정 (기존과 동일)
+  //   routine/done/{date}/{am|pm}      미션 완료(확인 대기 포함) 인덱스 배열 (기존과 동일)
+  //   routine/approved/{date}/{am|pm}  엄마 승인 인덱스 배열
+  //   routine/proofs/{date}/{am|pm}    인증 사진 (인덱스 → dataURL)
+  //   routine/reward/offset            로복스 상품권 오프셋
+  //   routine/chat/{id}                엄마·가빈 한마디
+  // ============================================================
   const FIREBASE_DB_URL = 'https://pickle-child-default-rtdb.firebaseio.com';
   const dbUrl = (new URLSearchParams(location.search).get('db') || FIREBASE_DB_URL || '').replace(/\/+$/, '');
 
-  async function pushRemote() {
-    if (!dbUrl) return;
-    try {
-      const t = todayStr();
-      const payload = {
-        cfg: getCfg(),
-        done: {
-          [t]: {
-            am: [...getDoneSet(t, 'am')],
-            pm: [...getDoneSet(t, 'pm')]
-          }
-        }
-      };
-      await fetch(`${dbUrl}/routine/cfg.json`, { method: 'PUT', body: JSON.stringify(payload.cfg) });
-      await fetch(`${dbUrl}/routine/done/${t}.json`, { method: 'PUT', body: JSON.stringify(payload.done[t]) });
-    } catch (e) {}
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  const origRemoveItem = localStorage.removeItem.bind(localStorage);
+
+  let syncStarted = false;
+  const pendingPaths = new Set();
+  const dirtyPaths = new Map();
+  let pushTimer = null;
+
+  function pathForStorageKey(k) {
+    if (k === CFG_KEY) return 'cfg';
+    if (k === REWARD_OFFSET_KEY) return 'reward/offset';
+    const m = /^routine_(done|approved|proof)_(\d{4}-\d{2}-\d{2})_(am|pm)$/.exec(k);
+    if (m) {
+      const seg = m[1] === 'proof' ? 'proofs' : m[1];
+      return `${seg}/${m[2]}/${m[3]}`;
+    }
+    if (k.startsWith(CHAT_PREFIX)) return 'chat/' + encodeURIComponent(k.slice(CHAT_PREFIX.length));
+    return null;
   }
 
-  function applyRemote(data) {
-    if (!data) return;
-    if (data.cfg) localStorage.setItem(CFG_KEY, JSON.stringify(data.cfg));
-    if (data.done) {
-      Object.entries(data.done).forEach(([ds, obj]) => {
-        if (obj && Array.isArray(obj.am)) localStorage.setItem(`${DONE_PREFIX}${ds}_am`, JSON.stringify(obj.am));
-        if (obj && Array.isArray(obj.pm)) localStorage.setItem(`${DONE_PREFIX}${ds}_pm`, JSON.stringify(obj.pm));
+  function queuePushForKey(k) {
+    if (!dbUrl || !syncStarted) return;
+    const p = pathForStorageKey(k);
+    if (!p) return;
+    pendingPaths.add(p);
+    dirtyPaths.set(p, k);
+    if (!pushTimer) pushTimer = setTimeout(flushPushes, 150);
+  }
+
+  async function flushPushes() {
+    pushTimer = null;
+    const entries = [...dirtyPaths.entries()];
+    dirtyPaths.clear();
+    for (const [p, k] of entries) {
+      try {
+        const raw = localStorage.getItem(k);
+        const res = await fetch(`${dbUrl}/routine/${p}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: raw === null ? 'null' : raw
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        pendingPaths.delete(p);
+      } catch (e) {
+        if (!dirtyPaths.has(p)) dirtyPaths.set(p, k);
+      }
+    }
+    if (dirtyPaths.size && !pushTimer) pushTimer = setTimeout(flushPushes, 3000);
+  }
+
+  function canonJSON(v) {
+    if (Array.isArray(v)) return '[' + v.map(canonJSON).join(',') + ']';
+    if (v && typeof v === 'object') {
+      return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canonJSON(v[k])).join(',') + '}';
+    }
+    return JSON.stringify(v);
+  }
+
+  function sameAsLocal(raw, obj) {
+    if (raw === null || raw === undefined) return false;
+    try { return canonJSON(JSON.parse(raw)) === canonJSON(obj); } catch (e) { return false; }
+  }
+
+  function applyRemoteNode(node, data) {
+    let changed = false;
+    if (node === 'cfg') {
+      if (data && typeof data === 'object' && !pendingPaths.has('cfg') && !sameAsLocal(localStorage.getItem(CFG_KEY), data)) {
+        origSetItem(CFG_KEY, JSON.stringify(data)); changed = true;
+      }
+    } else if (node === 'done' || node === 'approved') {
+      const prefix = node === 'done' ? DONE_PREFIX : APPROVED_PREFIX;
+      Object.entries(data || {}).forEach(([dateStr, obj]) => {
+        if (!obj || typeof obj !== 'object') return;
+        ['am', 'pm'].forEach(modeKey => {
+          if (!Array.isArray(obj[modeKey])) return;
+          const p = `${node}/${dateStr}/${modeKey}`;
+          if (pendingPaths.has(p)) return;
+          const key = `${prefix}${dateStr}_${modeKey}`;
+          if (!sameAsLocal(localStorage.getItem(key), obj[modeKey])) {
+            origSetItem(key, JSON.stringify(obj[modeKey])); changed = true;
+          }
+        });
+      });
+    } else if (node === 'proofs') {
+      Object.entries(data || {}).forEach(([dateStr, obj]) => {
+        if (!obj || typeof obj !== 'object') return;
+        ['am', 'pm'].forEach(modeKey => {
+          const map = obj[modeKey];
+          if (!map || typeof map !== 'object') return;
+          const p = `proofs/${dateStr}/${modeKey}`;
+          if (pendingPaths.has(p)) return;
+          const key = `${PROOF_PREFIX}${dateStr}_${modeKey}`;
+          if (!sameAsLocal(localStorage.getItem(key), map)) {
+            origSetItem(key, JSON.stringify(map)); changed = true;
+          }
+        });
+      });
+    } else if (node === 'reward') {
+      const off = data && typeof data === 'object' ? data.offset : data;
+      if ((typeof off === 'number' || typeof off === 'string') && !pendingPaths.has('reward/offset')) {
+        const cur = localStorage.getItem(REWARD_OFFSET_KEY);
+        if (cur !== String(off)) { origSetItem(REWARD_OFFSET_KEY, String(off)); changed = true; }
+      }
+    } else if (node === 'chat') {
+      const remote = (data && typeof data === 'object') ? data : {};
+      const localKeys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(CHAT_PREFIX)) localKeys.push(k);
+      }
+      localKeys.forEach(k => {
+        const id = k.slice(CHAT_PREFIX.length);
+        if (pendingPaths.has('chat/' + encodeURIComponent(id))) return;
+        if (!(id in remote)) { origRemoveItem(k); changed = true; }
+      });
+      Object.entries(remote).forEach(([id, item]) => {
+        if (!item) return;
+        const p = 'chat/' + encodeURIComponent(id);
+        if (pendingPaths.has(p)) return;
+        const key = CHAT_PREFIX + id;
+        if (!sameAsLocal(localStorage.getItem(key), item)) {
+          origSetItem(key, JSON.stringify(item)); changed = true;
+        }
       });
     }
-    updateClockAndBanner();
-    renderMissions();
+    return changed;
   }
 
-  if (dbUrl) {
+  const etags = {};
+  const POLL_NODES = ['cfg', 'done', 'approved', 'proofs', 'reward', 'chat'];
+
+  async function pollNode(node) {
+    const headers = { 'X-Firebase-ETag': 'true' };
+    if (etags[node]) headers['If-None-Match'] = etags[node];
+    let res;
+    try {
+      res = await fetch(`${dbUrl}/routine/${node}.json`, { headers, cache: 'no-store' });
+    } catch (e) { return false; }
+    if (res.status === 304) return true;
+    if (!res.ok) return false;
+    const et = res.headers.get('ETag');
+    if (et) etags[node] = et;
+    if (!syncStarted) return false;
+    let data;
+    try { data = await res.json(); } catch (e) { return false; }
+    if (data === null || data === undefined) return true;
+    const changed = applyRemoteNode(node, data);
+    if (changed && appStarted) renderAll();
+    return true;
+  }
+
+  function updateSyncPill(status) {
     const pill = document.getElementById('syncPill');
     const txt = document.getElementById('syncText');
-    pill.style.display = 'inline-flex';
-    txt.textContent = '연결 중...';
-    const origSetItem = localStorage.setItem.bind(localStorage);
-    let suppressPush = false;
-    localStorage.setItem = (k, v) => {
-      origSetItem(k, v);
-      if (!suppressPush && (k === CFG_KEY || k.startsWith(DONE_PREFIX))) pushRemote();
-    };
-    async function pollOnce() {
-      try {
-        const res = await fetch(`${dbUrl}/routine.json`);
-        if (res.ok) {
-          const data = await res.json();
-          suppressPush = true;
-          applyRemote(data);
-          suppressPush = false;
-          pill.classList.add('live');
-          txt.textContent = '실시간 동기화';
-        }
-      } catch (e) {}
-    }
-    pollOnce();
-    setInterval(pollOnce, 4000);
+    if (!pill || !txt) return;
+    pill.hidden = false;
+    pill.classList.toggle('live', status === 'live');
+    pill.classList.toggle('off', status === 'off');
+    txt.textContent = status === 'live' ? '실시간 동기화' : status === 'off' ? '연결 안 됨' : '연결 중…';
   }
 
-  updateClockAndBanner();
-  renderMissions();
-  setInterval(updateClockAndBanner, 1000);
+  function startSync() {
+    if (syncStarted || !dbUrl) return;
+    syncStarted = true;
+    updateSyncPill('connecting');
+    let fails = 0;
+    const loop = async () => {
+      const results = await Promise.all(POLL_NODES.map(pollNode));
+      const okCount = results.filter(Boolean).length;
+      if (okCount === results.length) { fails = 0; updateSyncPill('live'); }
+      else { fails++; updateSyncPill(fails >= 2 ? 'off' : 'connecting'); }
+      setTimeout(loop, 4000);
+    };
+    loop();
+  }
+
+  function renderAll() {
+    updateClockAndBanner();
+    renderMissions();
+    renderChats();
+  }
+
+  // ============================================================
+  // Password Lock (1004)
+  // ============================================================
+  const AUTH_KEY = 'routine_auth_v1';
+  const PASSCODE = '1004';
+  let lockInput = '';
+  let appStarted = false;
+
+  function renderLockDots() {
+    document.querySelectorAll('#lockDots span').forEach((d, i) => {
+      d.classList.toggle('filled', i < lockInput.length);
+    });
+  }
+
+  function pressLockKey(key) {
+    const msg = document.getElementById('lockMsg');
+    if (key === 'del') {
+      lockInput = lockInput.slice(0, -1);
+      renderLockDots();
+      return;
+    }
+    if (!/^[0-9]$/.test(key) || lockInput.length >= 4) return;
+    lockInput += key;
+    renderLockDots();
+    if (lockInput.length < 4) { msg.textContent = ''; return; }
+    if (lockInput === PASSCODE) {
+      origSetItem(AUTH_KEY, '1');
+      lockInput = '';
+      renderLockDots();
+      msg.textContent = '';
+      startApp();
+    } else {
+      msg.textContent = '비밀번호가 틀렸어요. 다시 눌러 줘!';
+      const card = document.querySelector('.lock-card');
+      card.classList.remove('shake');
+      void card.offsetWidth;
+      card.classList.add('shake');
+      setTimeout(() => { lockInput = ''; renderLockDots(); }, 380);
+    }
+  }
+
+  document.getElementById('lockPad').addEventListener('click', (e) => {
+    const btn = e.target.closest('.lock-key');
+    if (!btn) return;
+    pressLockKey(btn.dataset.key);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (appStarted) return;
+    if (e.key === 'Backspace') { e.preventDefault(); pressLockKey('del'); }
+    else if (/^[0-9]$/.test(e.key)) pressLockKey(e.key);
+  });
+
+  function startApp() {
+    if (appStarted) return;
+    appStarted = true;
+    const lock = document.getElementById('lockScreen');
+    const root = document.getElementById('appRoot');
+    if (lock) lock.hidden = true;
+    if (root) root.hidden = false;
+    renderAll();
+    setInterval(updateClockAndBanner, 1000);
+    startSync();
+  }
+
+  document.getElementById('btnLock').addEventListener('click', async () => {
+    try { if (dirtyPaths.size) await flushPushes(); } catch (e) {}
+    origRemoveItem(AUTH_KEY);
+    location.reload();
+  });
+
+  if (localStorage.getItem(AUTH_KEY) === '1') {
+    startApp();
+  } else {
+    document.getElementById('lockScreen').hidden = false;
+    document.getElementById('appRoot').hidden = true;
+    renderLockDots();
+  }
 })();
 </script>
 </body>
