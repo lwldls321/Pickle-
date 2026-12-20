@@ -118,18 +118,19 @@
   /* 1단 메인 탭 (할 일 / 채팅) + 2단 세부 탭 (아침 / 점심 교정기 / 저녁) */
   .main-tabs {
     display: flex;
-    align-items: stretch;
+    align-items: center;
+    justify-content: flex-start;
     gap: 8px;
   }
   .main-tab {
-    flex: 1 1 0;
+    flex: 0 0 auto;
     min-width: 0;
     min-height: 46px;
     border: 2px solid var(--border);
     background: var(--surface);
     color: var(--ink);
     border-radius: 18px;
-    padding: 9px 10px;
+    padding: 9px 16px;
     font-family: 'Jua', 'Pretendard', sans-serif;
     font-size: 16px;
     cursor: pointer;
@@ -146,19 +147,21 @@
   }
   .main-tabs #btnEdit {
     flex: 0 0 auto;
+    margin-left: auto;
     align-self: center;
     min-height: 40px;
   }
   .sub-tabs {
     display: flex;
-    align-items: stretch;
+    align-items: center;
+    justify-content: flex-start;
     gap: 8px;
   }
   .sub-tabs .pill-btn {
-    flex: 1 1 0;
+    flex: 0 0 auto;
     min-width: 0;
     min-height: 42px;
-    padding: 8px 6px;
+    padding: 8px 14px;
     font-size: 13.5px;
     white-space: nowrap;
   }
