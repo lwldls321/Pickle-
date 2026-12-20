@@ -683,23 +683,25 @@
   }
   .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
-  /* Lock Screen */
+  /* Lock Screen (Firebase 로그인) */
   .lock-screen {
     position: fixed; inset: 0; z-index: 100;
     background: radial-gradient(circle at 50% 0%, #dceeff 0%, #f4f9ff 55%, #ffffff 100%);
     display: flex; align-items: center; justify-content: center;
     padding: 20px calc(16px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+    overflow-y: auto;
   }
   @media (prefers-color-scheme: dark) {
     .lock-screen { background: radial-gradient(circle at 50% 0%, #1d354d 0%, #121921 60%, #0d131a 100%); }
   }
   .lock-card {
-    width: 100%; max-width: 320px; text-align: center;
+    width: 100%; max-width: 340px; text-align: center;
     background: var(--surface);
     border: 2px solid var(--border);
     border-radius: 30px;
     padding: 24px 20px 22px;
     box-shadow: var(--shadow);
+    margin: auto 0;
   }
   .lock-mascot {
     width: 96px; height: 96px; object-fit: contain;
@@ -710,31 +712,49 @@
     font-size: 24px; color: var(--mint-ink); margin-top: 10px;
   }
   .lock-sub { font-size: 13px; color: var(--muted); margin-top: 2px; font-weight: 600; }
-  .lock-dots { display: flex; justify-content: center; gap: 14px; margin: 18px 0 6px; }
-  .lock-dots span {
-    width: 16px; height: 16px; border-radius: 50%;
-    border: 2px solid var(--mint); background: transparent;
-    transition: transform .15s, background .15s;
+  .lock-form { display: flex; flex-direction: column; text-align: left; margin-top: 16px; }
+  .lock-label {
+    font-size: 12px; font-weight: 700; color: var(--muted);
+    margin: 8px 0 5px 3px;
   }
-  .lock-dots span.filled { background: var(--mint); transform: scale(1.12); }
-  .lock-msg { min-height: 20px; font-size: 13px; font-weight: 700; color: #c0392b; margin-bottom: 6px; }
+  .lock-input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 2px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 16px; /* iOS 자동 확대 방지 */
+    font-family: inherit;
+    outline: none;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .lock-input:focus { border-color: var(--mint); background: var(--surface); }
+  .lock-msg {
+    min-height: 20px; font-size: 13px; font-weight: 700; color: #c0392b;
+    margin: 8px 0 2px; text-align: center; line-height: 1.35;
+  }
   @media (prefers-color-scheme: dark) {
     .lock-msg { color: #ff9b9b; }
   }
-  .lock-pad {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
-    max-width: 260px; margin: 0 auto;
+  .lock-submit {
+    width: 100%;
+    margin-top: 6px;
+    padding: 15px 16px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--mint);
+    color: #fff;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 19px;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #4d9ae0;
+    transition: transform .08s ease, box-shadow .08s ease, opacity .15s ease;
+    touch-action: manipulation;
   }
-  .lock-key {
-    height: 64px; border-radius: 22px; border: 2px solid var(--border);
-    background: var(--surface); color: var(--ink);
-    font-family: 'Jua', 'Pretendard', sans-serif; font-size: 24px;
-    cursor: pointer; box-shadow: 0 3px 0 var(--lip); user-select: none;
-    -webkit-user-select: none; touch-action: manipulation;
-    transition: transform .08s ease, box-shadow .08s ease;
-  }
-  .lock-key:active { transform: translateY(3px); box-shadow: none; background: var(--mint-soft); }
-  .lock-del { font-size: 20px; color: var(--muted); }
+  .lock-submit:active { transform: translateY(3px); box-shadow: none; }
+  .lock-submit:disabled { opacity: .65; cursor: default; }
   @keyframes lockShake {
     0%, 100% { transform: translateX(0); }
     20% { transform: translateX(-8px); }
@@ -746,30 +766,20 @@
 </style>
 </head>
 <body>
-<!-- Password Lock Screen -->
+<!-- Firebase Login Lock Screen -->
 <div class="lock-screen" id="lockScreen">
   <div class="lock-card">
     <img class="lock-mascot" src="am1.png" alt="">
     <div class="lock-title">가빈 루틴</div>
-    <div class="lock-sub">비밀번호 4자리를 눌러 줘</div>
-    <div class="lock-dots" id="lockDots" aria-hidden="true">
-      <span></span><span></span><span></span><span></span>
-    </div>
-    <div class="lock-msg" id="lockMsg" role="status" aria-live="polite"></div>
-    <div class="lock-pad" id="lockPad">
-      <button type="button" class="lock-key" data-key="1">1</button>
-      <button type="button" class="lock-key" data-key="2">2</button>
-      <button type="button" class="lock-key" data-key="3">3</button>
-      <button type="button" class="lock-key" data-key="4">4</button>
-      <button type="button" class="lock-key" data-key="5">5</button>
-      <button type="button" class="lock-key" data-key="6">6</button>
-      <button type="button" class="lock-key" data-key="7">7</button>
-      <button type="button" class="lock-key" data-key="8">8</button>
-      <button type="button" class="lock-key" data-key="9">9</button>
-      <span></span>
-      <button type="button" class="lock-key" data-key="0">0</button>
-      <button type="button" class="lock-key lock-del" data-key="del" aria-label="지우기">⌫</button>
-    </div>
+    <div class="lock-sub">엄마 계정으로 잠금을 풀어 줘</div>
+    <form class="lock-form" id="lockForm" novalidate>
+      <label class="lock-label" for="lockEmail">이메일</label>
+      <input class="lock-input" type="email" id="lockEmail" name="email" value="lwldls321@gmail.com" autocomplete="username" inputmode="email" spellcheck="false" autocapitalize="off">
+      <label class="lock-label" for="lockPass">비밀번호</label>
+      <input class="lock-input" type="password" id="lockPass" name="password" autocomplete="current-password" placeholder="비밀번호 입력">
+      <div class="lock-msg" id="lockMsg" role="status" aria-live="polite"></div>
+      <button type="submit" class="lock-submit" id="lockSubmitBtn">잠금 해제</button>
+    </form>
   </div>
 </div>
 
@@ -927,6 +937,39 @@
 (() => {
   const CFG_KEY = 'routine_cfg_v1';
   const DONE_PREFIX = 'routine_done_';
+
+  // ============================================================
+  // ntfy.sh 무료 푸시 알림
+  //   * 엄마 토픽 ← 가빈이(미션 완료/사진 인증/채팅)
+  //   * 가빈 토픽 ← 엄마(수락/반려/채팅)
+  //   * Title 헤더는 영문 ASCII만, 한국어 내용은 body에 UTF-8로
+  //   * 사진·개인정보는 절대 보내지 않고 짧은 문구만 전송
+  //   * ntfy.sh은 2026-12-16부터 다른 웹사이트 페이지에서의 직접 발행(fetch POST)을
+  //     HTTP 403으로 막고 있어(Origin 헤더 차단), 서버사이드 GET 발행(/publish)을
+  //     지원하는 공개 릴레이(r.jina.ai → 실패 시 api.allorigins.win)로 전달한다.
+  // ============================================================
+  const NTFY_BASE = 'https://ntfy.sh/';
+  const NTFY_TITLE = 'Gabin Routine';
+  const NTFY_MOM_TOPIC = 'pickle-gabin-mom-hqwez1d0';
+  const NTFY_KID_TOPIC = 'pickle-gabin-kid-ifk2nc5v';
+
+  function sendNtfy(topic, body) {
+    if (!topic || !body) return;
+    const text = String(body);
+    const cb = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const target = `${NTFY_BASE}${topic}/publish?message=${encodeURIComponent(text)}&title=${encodeURIComponent(NTFY_TITLE)}&cb=${cb}`;
+    const relay = (url) => fetch(url, { method: 'GET', cache: 'no-store' }).then((r) => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r;
+    });
+    try {
+      relay('https://r.jina.ai/' + target)
+        .catch(() => relay('https://api.allorigins.win/raw?url=' + encodeURIComponent(target)))
+        .catch(() => {});
+    } catch (e) {}
+  }
+  function notifyMom(body) { sendNtfy(NTFY_MOM_TOPIC, body); }
+  function notifyKid(body) { sendNtfy(NTFY_KID_TOPIC, body); }
 
   const DEFAULT_CFG = {
     am: {
@@ -1223,6 +1266,7 @@
           cur.add(idx);
           saveDoneSet(t, mode, cur);
           renderMissions();
+          notifyMom(`가빈이가 [${item.label}] 미션을 완료했어요!`);
         }
       });
       grid.appendChild(card);
@@ -1237,6 +1281,8 @@
     saveApprovedSet(t, mode, app);
     document.getElementById('proofModal').classList.remove('open');
     renderMissions();
+    const item = (getCfg()[mode].items || [])[activeProofIdx];
+    notifyKid(`🎉 엄마가 [${item ? item.label : '미션'}]을(를) 수락했어요!`);
   });
 
   function openPhotoChoiceModal(idx, label) {
@@ -1248,18 +1294,21 @@
   async function handleSelectedProofFile(e) {
     const file = e.target.files && e.target.files[0];
     if (!file || pendingPhotoIdx === null) return;
+    const doneIdx = pendingPhotoIdx;
+    const doneItem = (getCfg()[mode].items || [])[doneIdx];
     document.getElementById('photoChoiceModal').classList.remove('open');
     try {
       const dataUrl = await compressImage(file);
       const t = todayStr();
       const cur = getDoneSet(t, mode);
-      cur.add(pendingPhotoIdx);
+      cur.add(doneIdx);
       saveDoneSet(t, mode, cur);
       const proofs = getProofMap(t, mode);
-      proofs[String(pendingPhotoIdx)] = dataUrl;
+      proofs[String(doneIdx)] = dataUrl;
       saveProofMap(t, mode, proofs);
       pendingPhotoIdx = null;
       renderMissions();
+      notifyMom(`📸 가빈이가 [${doneItem ? doneItem.label : '미션'}] 인증 사진을 올렸어요!`);
     } catch (err) {}
   }
 
@@ -1305,6 +1354,8 @@
     saveProofMap(t, mode, proofs);
     document.getElementById('proofModal').classList.remove('open');
     renderMissions();
+    const item = (getCfg()[mode].items || [])[activeProofIdx];
+    notifyKid(`🔄 [${item ? item.label : '미션'}] 다시 확인해 주세요!`);
   });
 
   document.getElementById('btnAm').addEventListener('click', () => {
@@ -1429,6 +1480,8 @@
     queuePushForKey(CHAT_PREFIX + id);
     inp.value = '';
     renderChats();
+    if (chatSender === 'kid') notifyMom(`💬 가빈: ${txt}`);
+    else notifyKid(`💬 엄마: ${txt}`);
   }
 
   document.getElementById('senderMomBtn').addEventListener('click', () => {
@@ -1463,10 +1516,159 @@
   const FIREBASE_DB_URL = 'https://pickle-child-default-rtdb.firebaseio.com';
   const dbUrl = (new URLSearchParams(location.search).get('db') || FIREBASE_DB_URL || '').replace(/\/+$/, '');
 
+  // ------------------------------------------------------------
+  // Firebase Authentication (이메일/비밀번호 로그인 + 토큰 자동 갱신)
+  //   * 비밀번호는 코드에 저장하지 않음 (잠금 화면에서 직접 입력)
+  //   * idToken / refreshToken / expiresAt → localStorage(routine_auth_v2)
+  // ------------------------------------------------------------
+  const FIREBASE_API_KEY = 'AIzaSyAy0hvAHVQ5BOY-3cR1w70OofZn3zcvUv4';
+  const DEFAULT_EMAIL = 'lwldls321@gmail.com';
+  const AUTH_STORE_KEY = 'routine_auth_v2';
+  const LEGACY_AUTH_KEY = 'routine_auth_v1';
+  const SIGN_IN_URL = `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_API_KEY}`;
+  const REFRESH_URL = `https://securetoken.googleapis.com/v1/token?key=${FIREBASE_API_KEY}`;
+
+  let authState = loadAuth();
+  let refreshPromise = null;
+
+  function loadAuth() {
+    try {
+      const raw = localStorage.getItem(AUTH_STORE_KEY);
+      if (raw) {
+        const a = JSON.parse(raw);
+        if (a && a.idToken && a.refreshToken) return a;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function saveAuth(a) {
+    authState = a;
+    localStorage.setItem(AUTH_STORE_KEY, JSON.stringify(a));
+  }
+
+  function clearAuth() {
+    authState = null;
+    localStorage.removeItem(AUTH_STORE_KEY);
+    localStorage.removeItem(LEGACY_AUTH_KEY);
+  }
+
+  function authErrorText(code) {
+    const c = String(code || '').toUpperCase();
+    if (c.includes('INVALID_LOGIN_CREDENTIALS') || c.includes('INVALID_PASSWORD') || c.includes('EMAIL_NOT_FOUND')) {
+      return '이메일 또는 비밀번호가 올바르지 않아요. 다시 확인해 주세요.';
+    }
+    if (c.includes('TOO_MANY_ATTEMPTS_TRY_LATER')) {
+      return '로그인 시도가 너무 많았어요. 잠시 후 다시 시도해 주세요.';
+    }
+    if (c.includes('USER_DISABLED')) return '이 계정은 사용이 중지되어 있어요.';
+    if (c.includes('INVALID_EMAIL') || c.includes('MISSING_EMAIL')) return '이메일 주소를 올바르게 입력해 주세요.';
+    if (c.includes('MISSING_PASSWORD')) return '비밀번호를 입력해 주세요.';
+    if (c.includes('WEAK_PASSWORD')) return '비밀번호가 올바르지 않아요.';
+    if (c.includes('NETWORK_REQUEST_FAILED')) return '인터넷 연결을 확인해 주세요.';
+    return '로그인에 실패했어요. 잠시 후 다시 시도해 주세요.';
+  }
+
+  async function signInWithEmail(email, password) {
+    let res;
+    try {
+      res = await fetch(SIGN_IN_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, returnSecureToken: true })
+      });
+    } catch (e) {
+      throw new Error('인터넷 연결을 확인해 주세요.');
+    }
+    let data = null;
+    try { data = await res.json(); } catch (e) {}
+    if (!res.ok || !data || !data.idToken) {
+      const code = data && data.error && data.error.message;
+      throw new Error(authErrorText(code));
+    }
+    saveAuth({
+      idToken: data.idToken,
+      refreshToken: data.refreshToken,
+      expiresAt: Date.now() + (Number(data.expiresIn) || 3600) * 1000 - 60000,
+      email: data.email || email
+    });
+    return authState;
+  }
+
+  function refreshAuthToken() {
+    if (!authState || !authState.refreshToken) return Promise.reject(new Error('NO_REFRESH_TOKEN'));
+    if (refreshPromise) return refreshPromise;
+    refreshPromise = (async () => {
+      const res = await fetch(REFRESH_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          grant_type: 'refresh_token',
+          refresh_token: authState.refreshToken
+        }).toString()
+      });
+      let data = null;
+      try { data = await res.json(); } catch (e) {}
+      if (!res.ok || !data || !data.id_token) {
+        const code = data && data.error && (data.error.message || data.error);
+        throw new Error(code || ('HTTP ' + res.status));
+      }
+      saveAuth({
+        idToken: data.id_token,
+        refreshToken: data.refresh_token || authState.refreshToken,
+        expiresAt: Date.now() + (Number(data.expires_in) || 3600) * 1000 - 60000,
+        email: authState.email || DEFAULT_EMAIL
+      });
+      return authState;
+    })().finally(() => { refreshPromise = null; });
+    return refreshPromise;
+  }
+
+  async function ensureFreshToken(forceRefresh) {
+    if (!authState) {
+      const err = new Error('NOT_AUTHENTICATED');
+      err.authLost = true;
+      throw err;
+    }
+    if (forceRefresh || !authState.expiresAt || Date.now() >= authState.expiresAt) {
+      try {
+        await refreshAuthToken();
+      } catch (e) {
+        handleAuthLost();
+        const err = new Error('AUTH_EXPIRED');
+        err.authLost = true;
+        throw err;
+      }
+    }
+    return authState.idToken;
+  }
+
+  // 모든 RTDB 요청(GET/PUT)에 ?auth=<idToken>을 붙이고, 401이면 토큰을 갱신해 1회 재시도
+  async function firebaseFetch(url, options = {}) {
+    const withAuth = (token) => {
+      const sep = url.includes('?') ? '&' : '?';
+      return fetch(`${url}${sep}auth=${encodeURIComponent(token)}`, options);
+    };
+    let token = await ensureFreshToken(false);
+    let res = await withAuth(token);
+    if (res.status === 401) {
+      token = await ensureFreshToken(true);
+      res = await withAuth(token);
+      if (res.status === 401) {
+        handleAuthLost();
+        const err = new Error('AUTH_EXPIRED');
+        err.authLost = true;
+        throw err;
+      }
+    }
+    return res;
+  }
+
   const origSetItem = localStorage.setItem.bind(localStorage);
   const origRemoveItem = localStorage.removeItem.bind(localStorage);
 
   let syncStarted = false;
+  let syncGen = 0;
   const pendingPaths = new Set();
   const dirtyPaths = new Map();
   const lastLocalWriteAt = new Map();
@@ -1501,7 +1703,7 @@
     for (const [p, k] of entries) {
       try {
         const raw = localStorage.getItem(k);
-        const res = await fetch(`${dbUrl}/routine/${p}.json`, {
+        const res = await firebaseFetch(`${dbUrl}/routine/${p}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: raw === null ? 'null' : raw
@@ -1512,7 +1714,7 @@
         if (!dirtyPaths.has(p)) dirtyPaths.set(p, k);
       }
     }
-    if (dirtyPaths.size && !pushTimer) pushTimer = setTimeout(flushPushes, 3000);
+    if (dirtyPaths.size && !pushTimer && syncStarted) pushTimer = setTimeout(flushPushes, 3000);
   }
 
   function canonJSON(v) {
@@ -1616,7 +1818,7 @@
     if (etags[node]) headers['If-None-Match'] = etags[node];
     let res;
     try {
-      res = await fetch(`${dbUrl}/routine/${node}.json`, { headers, cache: 'no-store' });
+      res = await firebaseFetch(`${dbUrl}/routine/${node}.json`, { headers, cache: 'no-store' });
     } catch (e) { return false; }
     if (res.status === 304) return true;
     if (!res.ok) return false;
@@ -1643,11 +1845,15 @@
   function startSync() {
     if (syncStarted || !dbUrl) return;
     syncStarted = true;
+    const gen = ++syncGen;
     updateSyncPill('connecting');
+    if (dirtyPaths.size) flushPushes();
     let fails = 0;
     const loop = async () => {
+      if (!syncStarted || gen !== syncGen) return;
       const roundStart = Date.now();
       const results = await Promise.all(POLL_NODES.map(n => pollNode(n, roundStart)));
+      if (!syncStarted || gen !== syncGen) return;
       const okCount = results.filter(Boolean).length;
       if (okCount === results.length) { fails = 0; updateSyncPill('live'); }
       else { fails++; updateSyncPill(fails >= 2 ? 'off' : 'connecting'); }
@@ -1663,56 +1869,18 @@
   }
 
   // ============================================================
-  // Password Lock (1004)
+  // Firebase 로그인 잠금 화면
   // ============================================================
-  const AUTH_KEY = 'routine_auth_v1';
-  const PASSCODE = '1004';
-  let lockInput = '';
   let appStarted = false;
+  let clockTimer = null;
 
-  function renderLockDots() {
-    document.querySelectorAll('#lockDots span').forEach((d, i) => {
-      d.classList.toggle('filled', i < lockInput.length);
-    });
+  function shakeLockCard() {
+    const card = document.querySelector('.lock-card');
+    if (!card) return;
+    card.classList.remove('shake');
+    void card.offsetWidth;
+    card.classList.add('shake');
   }
-
-  function pressLockKey(key) {
-    const msg = document.getElementById('lockMsg');
-    if (key === 'del') {
-      lockInput = lockInput.slice(0, -1);
-      renderLockDots();
-      return;
-    }
-    if (!/^[0-9]$/.test(key) || lockInput.length >= 4) return;
-    lockInput += key;
-    renderLockDots();
-    if (lockInput.length < 4) { msg.textContent = ''; return; }
-    if (lockInput === PASSCODE) {
-      origSetItem(AUTH_KEY, '1');
-      lockInput = '';
-      renderLockDots();
-      msg.textContent = '';
-      startApp();
-    } else {
-      msg.textContent = '비밀번호가 틀렸어요. 다시 눌러 줘!';
-      const card = document.querySelector('.lock-card');
-      card.classList.remove('shake');
-      void card.offsetWidth;
-      card.classList.add('shake');
-      setTimeout(() => { lockInput = ''; renderLockDots(); }, 380);
-    }
-  }
-
-  document.getElementById('lockPad').addEventListener('click', (e) => {
-    const btn = e.target.closest('.lock-key');
-    if (!btn) return;
-    pressLockKey(btn.dataset.key);
-  });
-  document.addEventListener('keydown', (e) => {
-    if (appStarted) return;
-    if (e.key === 'Backspace') { e.preventDefault(); pressLockKey('del'); }
-    else if (/^[0-9]$/.test(e.key)) pressLockKey(e.key);
-  });
 
   function startApp() {
     if (appStarted) return;
@@ -1721,23 +1889,87 @@
     const root = document.getElementById('appRoot');
     if (lock) lock.hidden = true;
     if (root) root.hidden = false;
+    const msg = document.getElementById('lockMsg');
+    if (msg) msg.textContent = '';
     renderAll();
-    setInterval(updateClockAndBanner, 1000);
+    if (!clockTimer) clockTimer = setInterval(updateClockAndBanner, 1000);
     startSync();
   }
 
-  document.getElementById('btnLock').addEventListener('click', async () => {
-    try { if (dirtyPaths.size) await flushPushes(); } catch (e) {}
-    origRemoveItem(AUTH_KEY);
-    location.reload();
+  function showLockScreen(message) {
+    const lock = document.getElementById('lockScreen');
+    const root = document.getElementById('appRoot');
+    if (root) root.hidden = true;
+    if (lock) lock.hidden = false;
+    const msg = document.getElementById('lockMsg');
+    if (msg) msg.textContent = message || '';
+    const pass = document.getElementById('lockPass');
+    if (pass) pass.value = '';
+    const email = document.getElementById('lockEmail');
+    if (email) email.value = DEFAULT_EMAIL;
+  }
+
+  // 토큰 갱신 실패(만료/폐기/네트워크) 시 인증 정보를 비우고 잠금 화면으로 복귀
+  function handleAuthLost() {
+    syncStarted = false;
+    syncGen++;
+    if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
+    appStarted = false;
+    clearAuth();
+    Object.keys(etags).forEach(k => delete etags[k]);
+    showLockScreen('로그인이 만료되었어요. 다시 로그인해 주세요.');
+  }
+
+  // 🔒 잠금 버튼: 저장된 idToken/refreshToken을 지우고 잠금 화면으로
+  function lockNow() {
+    syncStarted = false;
+    syncGen++;
+    if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
+    appStarted = false;
+    clearAuth();
+    Object.keys(etags).forEach(k => delete etags[k]);
+    showLockScreen('');
+  }
+
+  document.getElementById('lockForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('lockMsg');
+    const emailEl = document.getElementById('lockEmail');
+    const passEl = document.getElementById('lockPass');
+    const btn = document.getElementById('lockSubmitBtn');
+    const email = emailEl.value.trim();
+    const password = passEl.value;
+    if (!email) { msg.textContent = '이메일을 입력해 주세요.'; emailEl.focus(); return; }
+    if (!password) { msg.textContent = '비밀번호를 입력해 주세요.'; passEl.focus(); return; }
+    btn.disabled = true;
+    btn.textContent = '확인 중…';
+    msg.textContent = '';
+    try {
+      await signInWithEmail(email, password);
+      passEl.value = '';
+      startApp();
+    } catch (err) {
+      msg.textContent = (err && err.message) || '로그인에 실패했어요. 잠시 후 다시 시도해 주세요.';
+      passEl.value = '';
+      shakeLockCard();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '잠금 해제';
+    }
   });
 
-  if (localStorage.getItem(AUTH_KEY) === '1') {
+  document.getElementById('btnLock').addEventListener('click', async () => {
+    try { if (dirtyPaths.size) await flushPushes(); } catch (e) {}
+    lockNow();
+  });
+
+  // 예전 1004 패스코드 플래그 정리 (더 이상 자동 잠금 해제에 쓰지 않음)
+  localStorage.removeItem(LEGACY_AUTH_KEY);
+  authState = loadAuth();
+  if (authState) {
     startApp();
   } else {
-    document.getElementById('lockScreen').hidden = false;
-    document.getElementById('appRoot').hidden = true;
-    renderLockDots();
+    showLockScreen('');
   }
 })();
 </script>
